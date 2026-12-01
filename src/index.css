@@ -19,6 +19,23 @@
   .font-gungsuh {
     font-family: var(--font-gungsuh-kr);
   }
+
+  .card-perspective {
+    perspective: 1000px;
+  }
+
+  .card-preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .card-backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-rotate-y-180 {
+    transform: rotateY(180deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

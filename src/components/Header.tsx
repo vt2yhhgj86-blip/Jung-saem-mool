@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: '#hero', label: '에디션' },
   { href: '#collection', label: '한정 컬렉션' },
   { href: '#craft', label: '수막새 이야기' },
+  { href: '#sumaksae-game', label: '수막새 게임' },
 ];
 
 export function Header({ cartCount, onOpenCart }: HeaderProps) {

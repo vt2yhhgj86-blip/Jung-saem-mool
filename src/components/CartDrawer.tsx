@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { OFFICIAL_STORE_URL, formatKRW } from '../data/edition';
+import { AppDiscountCoupon } from '../utils/sumaksaeReward';
 import { ResilientImage } from './ResilientImage';
 
 export interface CartItem {
@@ -30,6 +31,7 @@ export interface OrderReceipt {
   items: CartItem[];
   subtotal: number;
   discount: number;
+  discountLabel: string;
   shippingFee: number;
   total: number;
 }
@@ -39,10 +41,12 @@ interface CartDrawerProps {
   initialView: 'cart' | 'checkout';
   items: CartItem[];
   appliedCoupon: string | null;
+  appCoupon: AppDiscountCoupon | null;
   onClose: () => void;
   onUpdateQuantity: (productId: string, optionId: string, delta: number) => void;
   onRemoveItem: (productId: string, optionId: string) => void;
   onApplyCoupon: (code: string | null) => void;
+  onConsumeAppCoupon: () => void;
   onClearCart: () => void;
 }
 
@@ -54,10 +58,12 @@ export function CartDrawer({
   initialView,
   items,
   appliedCoupon,
+  appCoupon,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
   onApplyCoupon,
+  onConsumeAppCoupon,
   onClearCart,
 }: CartDrawerProps) {
   const [view, setView] = useState<'cart' | 'checkout' | 'confirmed'>(initialView);
@@ -89,9 +95,19 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
+  const hasValidAppCoupon = Boolean(appCoupon && !appCoupon.used && Date.now() <= appCoupon.expiresAt);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discountRate = appliedCoupon === 'HANGUL10' ? 0.1 : 0;
-  const discount = Math.round(subtotal * discountRate);
+
+  let discount = 0;
+  let discountLabel = '';
+  if (appliedCoupon === 'APP2000' && hasValidAppCoupon && appCoupon) {
+    discount = Math.min(subtotal, appCoupon.amount);
+    discountLabel = '수막새 게임 APP 할인 (오늘 자정 소멸)';
+  } else if (appliedCoupon === 'HANGUL10') {
+    discount = Math.round(subtotal * 0.1);
+    discountLabel = '한글날 10% 쿠폰 할인';
+  }
+
   const discountedSubtotal = subtotal - discount;
   const shippingFee =
     items.length === 0 || discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
@@ -100,12 +116,20 @@ export function CartDrawer({
   const handleCouponSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const normalized = couponInput.trim().toUpperCase();
-    if (normalized === 'HANGUL10') {
+    if (normalized === 'APP2000') {
+      if (hasValidAppCoupon) {
+        onApplyCoupon('APP2000');
+        setCouponMessage('수막새 게임 APP 2,000원 할인이 적용되었습니다.');
+        setCouponInput('');
+      } else {
+        setCouponMessage('오늘 획득한 미사용 APP 2,000원 쿠폰이 없거나 만료되었습니다.');
+      }
+    } else if (normalized === 'HANGUL10') {
       onApplyCoupon('HANGUL10');
       setCouponMessage('한글날 10% 할인 쿠폰이 적용되었습니다.');
       setCouponInput('');
     } else {
-      setCouponMessage('유효하지 않은 쿠폰 코드입니다. (예: HANGUL10)');
+      setCouponMessage('유효하지 않은 쿠폰 코드입니다. (예: APP2000, HANGUL10)');
     }
   };
 
@@ -116,6 +140,7 @@ export function CartDrawer({
       return;
     }
 
+    const usedAppDiscount = appliedCoupon === 'APP2000' && hasValidAppCoupon;
     const orderNum = `JSM-1009-${Math.floor(100 + Math.random() * 900)}`;
     setReceipt({
       orderNumber: orderNum,
@@ -126,9 +151,13 @@ export function CartDrawer({
       items: [...items],
       subtotal,
       discount,
+      discountLabel: discountLabel || '쿠폰 할인',
       shippingFee,
       total,
     });
+    if (usedAppDiscount) {
+      onConsumeAppCoupon();
+    }
     onClearCart();
     setView('confirmed');
   };
@@ -224,7 +253,7 @@ export function CartDrawer({
                 </div>
                 {receipt.discount > 0 && (
                   <div className="flex justify-between text-[#4E6B66]">
-                    <span>한글날 10% 쿠폰 할인</span>
+                    <span>{receipt.discountLabel}</span>
                     <span className="tabular-nums">-{formatKRW(receipt.discount)}</span>
                   </div>
                 )}
@@ -347,12 +376,36 @@ export function CartDrawer({
               </ul>
 
               <div className="border-t border-[#E8E3D9] pt-4">
+                {hasValidAppCoupon && appCoupon && (
+                  <div className="mb-3 flex items-center justify-between gap-2 rounded-md border border-[#DCE5E2] bg-[#F3F7F6] px-3 py-2.5 text-xs">
+                    <div>
+                      <p className="font-semibold text-[#1A1917]">
+                        보유 APP 할인 {formatKRW(appCoupon.amount)}
+                      </p>
+                      <p className="text-[11px] text-[#4E6B66]">오늘 24:00까지 사용 가능</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onApplyCoupon(appliedCoupon === 'APP2000' ? null : 'APP2000')
+                      }
+                      className={`min-h-[32px] cursor-pointer rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                        appliedCoupon === 'APP2000'
+                          ? 'bg-[#1E1D1B] text-[#FDFCF9]'
+                          : 'border border-[#4E6B66] bg-white text-[#4E6B66] hover:bg-[#4E6B66] hover:text-white'
+                      }`}
+                    >
+                      {appliedCoupon === 'APP2000' ? '적용 중' : '적용하기'}
+                    </button>
+                  </div>
+                )}
+
                 <form onSubmit={handleCouponSubmit} className="flex gap-2">
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="쿠폰 코드 입력 (예: HANGUL10)"
+                    placeholder="쿠폰 코드 입력 (예: APP2000)"
                     aria-label="할인 쿠폰 코드"
                     className="flex-1 rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2 text-xs text-[#1A1917] placeholder:text-[#8A847A] focus:border-[#4E6B66] focus:outline-none"
                   />
@@ -365,7 +418,10 @@ export function CartDrawer({
                 </form>
                 {appliedCoupon && (
                   <div className="mt-2 flex items-center justify-between text-xs text-[#4E6B66]">
-                    <span>적용된 쿠폰: {appliedCoupon} (10% 할인)</span>
+                    <span>
+                      적용된 쿠폰: {appliedCoupon} (
+                      {appliedCoupon === 'APP2000' ? '2,000원 할인' : '10% 할인'})
+                    </span>
                     <button
                       type="button"
                       onClick={() => onApplyCoupon(null)}
@@ -502,7 +558,7 @@ export function CartDrawer({
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-[#4E6B66]">
-                  <span>쿠폰 할인 (10%)</span>
+                  <span>{discountLabel}</span>
                   <span className="tabular-nums">-{formatKRW(discount)}</span>
                 </div>
               )}

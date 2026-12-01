@@ -49,6 +49,12 @@ export const HERO_GALLERY = [
     image: withBase('/assets/aistudio/IMG_1172_3511cdad.jpeg'),
     alt: '정샘물 수맥새 더 커버 쿠션 한글날 에디션 팩트 외관 및 파운데이션 텍스처',
   },
+  {
+    id: 'sumaksae-nuder-closed',
+    label: '수막새 스킨 누더 쿠션',
+    image: withBase('/src/assets/images/sumaksae_nuder_closed_1796105278572.jpg'),
+    alt: '정샘물 수막새 스킨 누더 쿠션 뚜껑 닫힌 외관',
+  },
 ];
 
 export const CRAFT_MEDIA = {

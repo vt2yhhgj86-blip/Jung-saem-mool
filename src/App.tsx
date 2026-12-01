@@ -5,6 +5,7 @@ import { CushionVisual } from './components/CushionVisual';
 import { Header } from './components/Header';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ResilientImage } from './components/ResilientImage';
+import { SumaksaeGameSection } from './components/SumaksaeGameSection';
 import {
   CRAFT_MEDIA,
   HERO_GALLERY,
@@ -15,8 +16,14 @@ import {
   ProductCategory,
   formatKRW,
 } from './data/edition';
+import {
+  AppDiscountCoupon,
+  loadValidAppCoupon,
+  markAppCouponUsed,
+} from './utils/sumaksaeReward';
 
 export default function App() {
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const [lipShowShade, setLipShowShade] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory>('all');
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
@@ -28,7 +35,11 @@ export default function App() {
   });
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [appCoupon, setAppCoupon] = useState<AppDiscountCoupon | null>(() => loadValidAppCoupon());
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(() => {
+    const valid = loadValidAppCoupon();
+    return valid && !valid.used ? valid.code : null;
+  });
   const [cartOpen, setCartOpen] = useState(false);
   const [cartInitialView, setCartInitialView] = useState<'cart' | 'checkout'>('cart');
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
@@ -36,7 +47,19 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const syncCouponExpiration = () => {
+      const valid = loadValidAppCoupon();
+      setAppCoupon(valid);
+      if (!valid || valid.used) {
+        setAppliedCoupon((prev) => (prev === 'APP2000' ? null : prev));
+      }
+    };
+
+    const timer = window.setInterval(syncCouponExpiration, 10000);
+    window.addEventListener('focus', syncCouponExpiration);
     return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', syncCouponExpiration);
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }
@@ -163,18 +186,47 @@ export default function App() {
 
             <div className="lg:col-span-6">
               <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#EFECE4]">
-                <CushionVisual
-                  mode="closed"
-                  src={HERO_GALLERY[0].image}
-                  alt={HERO_GALLERY[0].alt}
-                  shadeId={selectedOptions['nudy-cushion-sumaksae'] || '21-nudy'}
-                />
+                {activeHeroIndex === 0 ? (
+                  <CushionVisual
+                    mode="closed"
+                    src={HERO_GALLERY[0].image}
+                    alt={HERO_GALLERY[0].alt}
+                    shadeId={selectedOptions['nudy-cushion-sumaksae'] || '21-nudy'}
+                  />
+                ) : (
+                  <ResilientImage
+                    src={HERO_GALLERY[activeHeroIndex].image}
+                    alt={HERO_GALLERY[activeHeroIndex].alt}
+                    fallbackTitle={HERO_GALLERY[activeHeroIndex].label}
+                    className="h-full w-full object-cover"
+                  />
+                )}
               </div>
 
-              <div className="mt-3 flex items-center justify-end">
-                <span className="inline-flex min-h-[36px] items-center rounded-md border border-[#1E1D1B] bg-[#1E1D1B] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#FDFCF9]">
-                  {HERO_GALLERY[0].label}
-                </span>
+              <div
+                role="tablist"
+                aria-label="에디션 비주얼 전환"
+                className="mt-3 flex flex-wrap items-center justify-end gap-2"
+              >
+                {HERO_GALLERY.map((item, idx) => {
+                  const isActive = idx === activeHeroIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveHeroIndex(idx)}
+                      className={`inline-flex min-h-[36px] cursor-pointer items-center rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        isActive
+                          ? 'border-[#1E1D1B] bg-[#1E1D1B] text-[#FDFCF9]'
+                          : 'border-[#DDD6C9] bg-[#FAF8F3] text-[#524F4A] hover:border-[#9E978B]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -432,6 +484,27 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* Sumaksae Matching Mini-Game */}
+        <SumaksaeGameSection
+          appCoupon={appCoupon}
+          onIssueAppCoupon={(coupon) => {
+            setAppCoupon(coupon);
+            setAppliedCoupon(coupon.code);
+            showToast('한 면 완성! 오늘 자정까지 사용 가능한 APP 2,000원 쿠폰이 발급되었습니다.');
+          }}
+          onApplyAppCouponToCart={() => {
+            if (!appCoupon || appCoupon.used) return;
+            setAppliedCoupon(appCoupon.code);
+            if (cartItems.length > 0) {
+              setCartInitialView('cart');
+              setCartOpen(true);
+            } else {
+              document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+              showToast('APP 2,000원 할인이 적용되었습니다. 원하는 제품을 담아 주세요.');
+            }
+          }}
+        />
       </main>
 
       {/* Footer */}
@@ -488,10 +561,15 @@ export default function App() {
         initialView={cartInitialView}
         items={cartItems}
         appliedCoupon={appliedCoupon}
+        appCoupon={appCoupon}
         onClose={() => setCartOpen(false)}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onApplyCoupon={setAppliedCoupon}
+        onConsumeAppCoupon={() => {
+          markAppCouponUsed();
+          setAppCoupon(loadValidAppCoupon());
+        }}
         onClearCart={() => {
           setCartItems([]);
           setAppliedCoupon(null);
