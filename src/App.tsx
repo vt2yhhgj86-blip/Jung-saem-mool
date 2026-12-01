@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ExternalLink, RotateCcw } from 'lucide-react';
 import { CartDrawer, CartItem } from './components/CartDrawer';
-import { ColorQuizSection } from './components/ColorQuizSection';
 import { CushionVisual } from './components/CushionVisual';
 import { Header } from './components/Header';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -18,7 +17,6 @@ import {
 } from './data/edition';
 
 export default function App() {
-  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const [lipShowShade, setLipShowShade] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory>('all');
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
@@ -114,21 +112,6 @@ export default function App() {
     );
   };
 
-  const handleApplyRecommendation = (
-    productId: string,
-    optionId: string,
-    couponCode: string
-  ) => {
-    const product = PRODUCTS.find((p) => p.id === productId);
-    if (!product) return;
-    setSelectedOptions((prev) => ({ ...prev, [productId]: optionId }));
-    upsertCartItem(product, optionId, 1);
-    setAppliedCoupon(couponCode);
-    setCartInitialView('cart');
-    setCartOpen(true);
-    showToast(`한글날 10% 쿠폰(${couponCode})과 추천 상품이 적용되었습니다.`);
-  };
-
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const filteredProducts =
@@ -167,11 +150,6 @@ export default function App() {
                 우리말의 결에 스며들다
               </h1>
 
-              <p className="mt-5 max-w-lg text-[15px] leading-[1.7] text-[#524F4A]">
-                천년의 아름다움을 담은 수막새 문양과 정샘물 아티스트의 터치가 만나 탄생한
-                리미티드 에디션. 맑은 청자빛 공예와 투명한 윤광 포뮬러를 경험해보세요.
-              </p>
-
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <a
                   href="#collection"
@@ -180,50 +158,23 @@ export default function App() {
                   <span>한정 컬렉션 보기</span>
                   <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
                 </a>
-
-                <a
-                  href="#color-quiz"
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#4E6B66] whitespace-nowrap underline underline-offset-4 transition-colors hover:text-[#1A1917]"
-                >
-                  우리말 색채 찾기
-                </a>
               </div>
             </div>
 
             <div className="lg:col-span-6">
               <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#EFECE4]">
                 <CushionVisual
-                  mode={activeHeroIndex === 0 ? 'closed' : 'open'}
-                  src={HERO_GALLERY[activeHeroIndex].image}
-                  alt={HERO_GALLERY[activeHeroIndex].alt}
+                  mode="closed"
+                  src={HERO_GALLERY[0].image}
+                  alt={HERO_GALLERY[0].alt}
                   shadeId={selectedOptions['nudy-cushion-sumaksae'] || '21-nudy'}
                 />
               </div>
 
-              <div
-                role="tablist"
-                aria-label="에디션 비주얼 전환"
-                className="mt-3 flex items-center justify-end gap-2"
-              >
-                {HERO_GALLERY.map((item, idx) => {
-                  const isActive = idx === activeHeroIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveHeroIndex(idx)}
-                      className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                        isActive
-                          ? 'border-[#1E1D1B] bg-[#1E1D1B] text-[#FDFCF9]'
-                          : 'border-[#DDD6C9] bg-[#FAF8F3] text-[#524F4A] hover:border-[#9E978B]'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
+              <div className="mt-3 flex items-center justify-end">
+                <span className="inline-flex min-h-[36px] items-center rounded-md border border-[#1E1D1B] bg-[#1E1D1B] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#FDFCF9]">
+                  {HERO_GALLERY[0].label}
+                </span>
               </div>
             </div>
           </div>
@@ -416,14 +367,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Interactive Korean Color Tone Quiz */}
-        <ColorQuizSection
-          onApplyRecommendation={handleApplyRecommendation}
-          appliedCoupon={appliedCoupon}
-        />
-
         {/* Craftsmanship Story */}
-        <section id="craft" className="py-16 sm:py-20">
+        <section id="craft" className="border-t border-[#E8E3D9] py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">

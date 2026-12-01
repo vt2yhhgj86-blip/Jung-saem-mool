@@ -9,7 +9,6 @@ interface HeaderProps {
 const NAV_LINKS = [
   { href: '#hero', label: '에디션' },
   { href: '#collection', label: '한정 컬렉션' },
-  { href: '#color-quiz', label: '색채 테스트' },
   { href: '#craft', label: '수막새 이야기' },
 ];
 
