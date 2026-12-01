@@ -1,0 +1,546 @@
+import { useEffect, useState } from 'react';
+import { CheckCircle2, ExternalLink, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { OFFICIAL_STORE_URL, formatKRW } from '../data/edition';
+import { ResilientImage } from './ResilientImage';
+
+export interface CartItem {
+  productId: string;
+  optionId: string;
+  optionLabel: string;
+  name: string;
+  price: number;
+  image: string;
+  quantity: number;
+}
+
+export type PaymentMethod = 'naverpay' | 'card' | 'cod';
+
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  naverpay: '네이버페이 (N Pay)',
+  card: '신용 · 체크카드',
+  cod: '무통장 입금 · 안심 착불',
+};
+
+export interface OrderReceipt {
+  orderNumber: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  paymentMethod: PaymentMethod;
+  items: CartItem[];
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  total: number;
+}
+
+interface CartDrawerProps {
+  isOpen: boolean;
+  initialView: 'cart' | 'checkout';
+  items: CartItem[];
+  appliedCoupon: string | null;
+  onClose: () => void;
+  onUpdateQuantity: (productId: string, optionId: string, delta: number) => void;
+  onRemoveItem: (productId: string, optionId: string) => void;
+  onApplyCoupon: (code: string | null) => void;
+  onClearCart: () => void;
+}
+
+const FREE_SHIPPING_THRESHOLD = 50000;
+const SHIPPING_FEE = 3000;
+
+export function CartDrawer({
+  isOpen,
+  initialView,
+  items,
+  appliedCoupon,
+  onClose,
+  onUpdateQuantity,
+  onRemoveItem,
+  onApplyCoupon,
+  onClearCart,
+}: CartDrawerProps) {
+  const [view, setView] = useState<'cart' | 'checkout' | 'confirmed'>(initialView);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('naverpay');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setView(receipt ? 'confirmed' : initialView);
+      setFormError(null);
+    }
+  }, [isOpen, initialView, receipt]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discountRate = appliedCoupon === 'HANGUL10' ? 0.1 : 0;
+  const discount = Math.round(subtotal * discountRate);
+  const discountedSubtotal = subtotal - discount;
+  const shippingFee =
+    items.length === 0 || discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const total = discountedSubtotal + shippingFee;
+
+  const handleCouponSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = couponInput.trim().toUpperCase();
+    if (normalized === 'HANGUL10') {
+      onApplyCoupon('HANGUL10');
+      setCouponMessage('한글날 10% 할인 쿠폰이 적용되었습니다.');
+      setCouponInput('');
+    } else {
+      setCouponMessage('유효하지 않은 쿠폰 코드입니다. (예: HANGUL10)');
+    }
+  };
+
+  const handleCheckoutSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerName.trim() || !phone.trim() || !address.trim()) {
+      setFormError('수령인 성함, 연락처, 배송지 주소를 모두 입력해주세요.');
+      return;
+    }
+
+    const orderNum = `JSM-1009-${Math.floor(100 + Math.random() * 900)}`;
+    setReceipt({
+      orderNumber: orderNum,
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      address: postalCode.trim() ? `[${postalCode.trim()}] ${address.trim()}` : address.trim(),
+      paymentMethod,
+      items: [...items],
+      subtotal,
+      discount,
+      shippingFee,
+      total,
+    });
+    onClearCart();
+    setView('confirmed');
+  };
+
+  const handleCloseDrawer = () => {
+    if (view === 'confirmed') {
+      setReceipt(null);
+      setView('cart');
+    }
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-[#1A1917]/50 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="장바구니 및 주문 결제"
+      onClick={handleCloseDrawer}
+    >
+      <div
+        className="flex h-full w-full max-w-md flex-col bg-[#FDFCF9] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#E8E3D9] px-6 py-4">
+          <h2 className="font-serif-display text-lg font-semibold text-[#1A1917]">
+            {view === 'cart' && '장바구니'}
+            {view === 'checkout' && '한글날 에디션 주문하기'}
+            {view === 'confirmed' && '주문 확정 내역'}
+          </h2>
+          <button
+            type="button"
+            onClick={handleCloseDrawer}
+            aria-label="장바구니 닫기"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[#524F4A] transition-colors hover:bg-[#F3EFE7] hover:text-[#1A1917]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          {view === 'confirmed' && receipt ? (
+            <div className="space-y-6">
+              <div className="rounded-md border border-[#DCE5E2] bg-[#F3F7F6] p-5">
+                <div className="flex items-center gap-2 text-[#4E6B66]">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-sm font-semibold">
+                    주문번호 #{receipt.orderNumber} 확정 — 배송 준비 중
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#45423E]">
+                  한지 포장 및 수막새 감사 엽서를 함께 동봉하여 정성껏 발송해 드립니다.
+                </p>
+              </div>
+
+              <div className="space-y-2 border-b border-[#E8E3D9] pb-4 text-xs text-[#524F4A]">
+                <p>
+                  <span className="font-medium text-[#1A1917]">수령인:</span>{' '}
+                  {receipt.customerName} ({receipt.phone})
+                </p>
+                <p>
+                  <span className="font-medium text-[#1A1917]">배송지:</span> {receipt.address}
+                </p>
+                <p>
+                  <span className="font-medium text-[#1A1917]">결제 수단:</span>{' '}
+                  {PAYMENT_LABELS[receipt.paymentMethod]}
+                </p>
+              </div>
+
+              <ul className="space-y-3 border-b border-[#E8E3D9] pb-4">
+                {receipt.items.map((item) => (
+                  <li
+                    key={`${item.productId}-${item.optionId}`}
+                    className="flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <p className="font-medium text-[#1A1917]">{item.name}</p>
+                      <p className="text-[#6B6760]">
+                        {item.optionLabel} · {item.quantity}개
+                      </p>
+                    </div>
+                    <span className="font-medium tabular-nums text-[#1A1917]">
+                      {formatKRW(item.price * item.quantity)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="space-y-1.5 text-sm">
+                <div className="flex justify-between text-[#524F4A]">
+                  <span>상품 합계</span>
+                  <span className="tabular-nums">{formatKRW(receipt.subtotal)}</span>
+                </div>
+                {receipt.discount > 0 && (
+                  <div className="flex justify-between text-[#4E6B66]">
+                    <span>한글날 10% 쿠폰 할인</span>
+                    <span className="tabular-nums">-{formatKRW(receipt.discount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-[#524F4A]">
+                  <span>배송비</span>
+                  <span className="tabular-nums">
+                    {receipt.shippingFee === 0 ? '무료' : formatKRW(receipt.shippingFee)}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-[#E8E3D9] pt-3 font-semibold text-[#1A1917]">
+                  <span>총 결제 금액</span>
+                  <span className="tabular-nums">{formatKRW(receipt.total)}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCloseDrawer}
+                  className="w-full min-h-[44px] cursor-pointer rounded-md bg-[#1E1D1B] py-3 text-sm font-medium text-[#FDFCF9] transition-colors hover:bg-[#35332F]"
+                >
+                  쇼핑 계속하기
+                </button>
+                <a
+                  href={OFFICIAL_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#DDD6C9] bg-[#FAF8F3] py-3 text-xs font-medium text-[#1E1D1B] transition-colors hover:bg-[#EFECE4]"
+                >
+                  <span>정샘물뷰티 공식몰 (jsmbeauty.com) 바로가기</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+              <ShoppingBag className="mb-3 h-8 w-8 text-[#9E978B]" aria-hidden="true" />
+              <p className="font-serif-display text-base font-medium text-[#1A1917]">
+                장바구니가 비어 있습니다
+              </p>
+              <p className="mt-1.5 text-xs text-[#6B6760]">
+                한글날 한정 수막새 에디션 제품을 담아보세요.
+              </p>
+            </div>
+          ) : view === 'cart' ? (
+            <div className="space-y-6">
+              <div className="rounded-md bg-[#F5F2EC] px-4 py-2.5 text-xs text-[#45423E]">
+                {shippingFee === 0 ? (
+                  <span className="font-medium text-[#4E6B66]">
+                    50,000원 이상 구매로 무료 배송이 적용되었습니다.
+                  </span>
+                ) : (
+                  <span className="tabular-nums">
+                    {formatKRW(FREE_SHIPPING_THRESHOLD - discountedSubtotal)} 추가 구매 시 무료 배송
+                  </span>
+                )}
+              </div>
+
+              <ul className="divide-y divide-[#EFECE4]">
+                {items.map((item) => (
+                  <li
+                    key={`${item.productId}-${item.optionId}`}
+                    className="flex gap-4 py-4 first:pt-0"
+                  >
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded border border-[#E8E3D9] bg-[#F5F2EC]">
+                      <ResilientImage
+                        src={item.image}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-medium text-[#1A1917] leading-snug">
+                            {item.name}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#6B6760]">{item.optionLabel}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveItem(item.productId, item.optionId)}
+                          aria-label={`${item.name} 삭제`}
+                          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded text-[#8A847A] hover:bg-[#F5F2EC] hover:text-[#1A1917]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="inline-flex items-center rounded border border-[#DDD6C9] bg-[#FAF8F3]">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(item.productId, item.optionId, -1)}
+                            aria-label="수량 줄이기"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#1E1D1B] hover:bg-[#EFECE4]"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="w-7 text-center text-xs font-medium tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(item.productId, item.optionId, 1)}
+                            aria-label="수량 늘리기"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#1E1D1B] hover:bg-[#EFECE4]"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+
+                        <span className="text-sm font-semibold tabular-nums text-[#1A1917]">
+                          {formatKRW(item.price * item.quantity)}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="border-t border-[#E8E3D9] pt-4">
+                <form onSubmit={handleCouponSubmit} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="쿠폰 코드 입력 (예: HANGUL10)"
+                    aria-label="할인 쿠폰 코드"
+                    className="flex-1 rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2 text-xs text-[#1A1917] placeholder:text-[#8A847A] focus:border-[#4E6B66] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="cursor-pointer rounded-md border border-[#DDD6C9] bg-[#EFECE4] px-3.5 py-2 text-xs font-medium text-[#1E1D1B] whitespace-nowrap hover:bg-[#E5E0D5]"
+                  >
+                    적용
+                  </button>
+                </form>
+                {appliedCoupon && (
+                  <div className="mt-2 flex items-center justify-between text-xs text-[#4E6B66]">
+                    <span>적용된 쿠폰: {appliedCoupon} (10% 할인)</span>
+                    <button
+                      type="button"
+                      onClick={() => onApplyCoupon(null)}
+                      className="cursor-pointer underline hover:text-[#1A1917]"
+                    >
+                      해제
+                    </button>
+                  </div>
+                )}
+                {couponMessage && !appliedCoupon && (
+                  <p className="mt-1.5 text-xs text-[#7D4B43]">{couponMessage}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
+              <div className="rounded-md bg-[#F5F2EC] p-4 text-xs text-[#45423E]">
+                <p className="font-medium text-[#1A1917]">주문 상품 {items.length}건</p>
+                <p className="mt-1 text-[#6B6760]">
+                  신용카드 · 간편결제 · 착불/안심배송 지원 (한글날 특별 한지 포장 무료)
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#45423E]" htmlFor="checkout-name">
+                  수령인 성함
+                </label>
+                <input
+                  id="checkout-name"
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="홍길동"
+                  className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#45423E]" htmlFor="checkout-phone">
+                  연락처
+                </label>
+                <input
+                  id="checkout-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="010-0000-0000"
+                  className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-1">
+                  <label
+                    className="block text-xs font-medium text-[#45423E]"
+                    htmlFor="checkout-postal"
+                  >
+                    우편번호
+                  </label>
+                  <input
+                    id="checkout-postal"
+                    type="text"
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value)}
+                    placeholder="06035"
+                    className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm tabular-nums text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label
+                    className="block text-xs font-medium text-[#45423E]"
+                    htmlFor="checkout-address"
+                  >
+                    배송지 주소
+                  </label>
+                  <input
+                    id="checkout-address"
+                    type="text"
+                    required
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="서울시 강남구 도산대로 123"
+                    className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs font-medium text-[#45423E]">결제 수단 선택</span>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {(['naverpay', 'card', 'cod'] as const).map((method) => {
+                    const isSelected = paymentMethod === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setPaymentMethod(method)}
+                        className={`min-h-[40px] cursor-pointer rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
+                          isSelected
+                            ? 'border-[#1E1D1B] bg-[#1E1D1B] text-[#FDFCF9]'
+                            : 'border-[#DDD6C9] bg-[#FAF8F3] text-[#45423E] hover:border-[#9E978B]'
+                        }`}
+                      >
+                        {method === 'naverpay' && 'N Pay'}
+                        {method === 'card' && '신용카드'}
+                        {method === 'cod' && '안심착불'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {formError && <p className="text-xs font-medium text-[#8C3B32]">{formError}</p>}
+
+              <button
+                type="button"
+                onClick={() => setView('cart')}
+                className="cursor-pointer text-xs font-medium text-[#524F4A] underline underline-offset-4 hover:text-[#1A1917]"
+              >
+                ← 장바구니로 돌아가기
+              </button>
+            </form>
+          )}
+        </div>
+
+        {items.length > 0 && view !== 'confirmed' && (
+          <div className="border-t border-[#E8E3D9] bg-[#FAF8F3] px-6 py-5">
+            <div className="space-y-1.5 text-xs text-[#524F4A]">
+              <div className="flex justify-between">
+                <span>상품 금액</span>
+                <span className="tabular-nums">{formatKRW(subtotal)}</span>
+              </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-[#4E6B66]">
+                  <span>쿠폰 할인 (10%)</span>
+                  <span className="tabular-nums">-{formatKRW(discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>배송비</span>
+                <span className="tabular-nums">
+                  {shippingFee === 0 ? '무료' : formatKRW(shippingFee)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-baseline justify-between border-t border-[#E8E3D9] pt-3">
+              <span className="text-sm font-medium text-[#1A1917]">결제 예정 금액</span>
+              <span className="text-lg font-semibold tabular-nums text-[#1A1917]">
+                {formatKRW(total)}
+              </span>
+            </div>
+
+            {view === 'cart' ? (
+              <button
+                type="button"
+                onClick={() => setView('checkout')}
+                className="mt-4 w-full min-h-[44px] cursor-pointer rounded-md bg-[#1E1D1B] py-3 text-sm font-medium text-[#FDFCF9] transition-colors hover:bg-[#35332F]"
+              >
+                주문하기
+              </button>
+            ) : (
+              <button
+                type="submit"
+                form="checkout-form"
+                className="mt-4 w-full min-h-[44px] cursor-pointer rounded-md bg-[#4E6B66] py-3 text-sm font-medium text-white transition-colors hover:bg-[#3F5854]"
+              >
+                {formatKRW(total)} 결제 확정하기
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

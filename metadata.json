@@ -1,0 +1,6 @@
+{
+  "name": "정샘물 뷰티 - 한글날 특별 에디션",
+  "description": "천년의 아름다움을 담은 수막새 문양과 정샘물 아티스트의 터치가 만나 탄생한 10월 9일 한글날 한정 에디션 스토어.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
