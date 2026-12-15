@@ -102,7 +102,7 @@ export function CartDrawer({
   let discountLabel = '';
   if (appliedCoupon === 'APP2000' && hasValidAppCoupon && appCoupon) {
     discount = Math.min(subtotal, appCoupon.amount);
-    discountLabel = '수막새 게임 APP 할인 (오늘 자정 소멸)';
+    discountLabel = '수막새 무늬 맞추기 APP 할인 (오늘 자정 소멸)';
   } else if (appliedCoupon === 'HANGUL10') {
     discount = Math.round(subtotal * 0.1);
     discountLabel = '한글날 10% 쿠폰 할인';
@@ -119,7 +119,7 @@ export function CartDrawer({
     if (normalized === 'APP2000') {
       if (hasValidAppCoupon) {
         onApplyCoupon('APP2000');
-        setCouponMessage('수막새 게임 APP 2,000원 할인이 적용되었습니다.');
+        setCouponMessage('수막새 무늬 맞추기 APP 2,000원 할인이 적용되었습니다.');
         setCouponInput('');
       } else {
         setCouponMessage('오늘 획득한 미사용 APP 2,000원 쿠폰이 없거나 만료되었습니다.');
@@ -172,18 +172,18 @@ export function CartDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#1A1917]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="장바구니 및 주문 결제"
       onClick={handleCloseDrawer}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col bg-[#FDFCF9] shadow-2xl"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#E5E5E5] bg-white text-[#111111] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#E8E3D9] px-6 py-4">
-          <h2 className="font-serif-display text-lg font-semibold text-[#1A1917]">
+        <div className="flex items-center justify-between border-b border-[#EAEAEA] px-6 py-4">
+          <h2 className="font-modern-display text-lg font-bold text-[#111111]">
             {view === 'cart' && '장바구니'}
             {view === 'checkout' && '한글날 에디션 주문하기'}
             {view === 'confirmed' && '주문 확정 내역'}
@@ -192,7 +192,7 @@ export function CartDrawer({
             type="button"
             onClick={handleCloseDrawer}
             aria-label="장바구니 닫기"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[#524F4A] transition-colors hover:bg-[#F3EFE7] hover:text-[#1A1917]"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[#555555] transition-colors hover:bg-[#F5F5F5] hover:text-[#111111]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -201,45 +201,45 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {view === 'confirmed' && receipt ? (
             <div className="space-y-6">
-              <div className="rounded-md border border-[#DCE5E2] bg-[#F3F7F6] p-5">
-                <div className="flex items-center gap-2 text-[#4E6B66]">
+              <div className="border border-[#E5E5E5] bg-[#FAFAFA] p-5">
+                <div className="flex items-center gap-2 text-[#111111]">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                   <span className="text-sm font-semibold">
                     주문번호 #{receipt.orderNumber} 확정 — 배송 준비 중
                   </span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#45423E]">
+                <p className="mt-2 text-xs leading-relaxed text-[#555555]">
                   한지 포장 및 수막새 감사 엽서를 함께 동봉하여 정성껏 발송해 드립니다.
                 </p>
               </div>
 
-              <div className="space-y-2 border-b border-[#E8E3D9] pb-4 text-xs text-[#524F4A]">
+              <div className="space-y-2 border-b border-[#EAEAEA] pb-4 text-xs text-[#555555]">
                 <p>
-                  <span className="font-medium text-[#1A1917]">수령인:</span>{' '}
+                  <span className="font-medium text-[#111111]">수령인:</span>{' '}
                   {receipt.customerName} ({receipt.phone})
                 </p>
                 <p>
-                  <span className="font-medium text-[#1A1917]">배송지:</span> {receipt.address}
+                  <span className="font-medium text-[#111111]">배송지:</span> {receipt.address}
                 </p>
                 <p>
-                  <span className="font-medium text-[#1A1917]">결제 수단:</span>{' '}
+                  <span className="font-medium text-[#111111]">결제 수단:</span>{' '}
                   {PAYMENT_LABELS[receipt.paymentMethod]}
                 </p>
               </div>
 
-              <ul className="space-y-3 border-b border-[#E8E3D9] pb-4">
+              <ul className="space-y-3 border-b border-[#EAEAEA] pb-4">
                 {receipt.items.map((item) => (
                   <li
                     key={`${item.productId}-${item.optionId}`}
                     className="flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-medium text-[#1A1917]">{item.name}</p>
-                      <p className="text-[#6B6760]">
+                      <p className="font-medium text-[#111111]">{item.name}</p>
+                      <p className="text-[#666666]">
                         {item.optionLabel} · {item.quantity}개
                       </p>
                     </div>
-                    <span className="font-medium tabular-nums text-[#1A1917]">
+                    <span className="font-medium tabular-nums text-[#111111]">
                       {formatKRW(item.price * item.quantity)}
                     </span>
                   </li>
@@ -247,23 +247,23 @@ export function CartDrawer({
               </ul>
 
               <div className="space-y-1.5 text-sm">
-                <div className="flex justify-between text-[#524F4A]">
+                <div className="flex justify-between text-[#555555]">
                   <span>상품 합계</span>
                   <span className="tabular-nums">{formatKRW(receipt.subtotal)}</span>
                 </div>
                 {receipt.discount > 0 && (
-                  <div className="flex justify-between text-[#4E6B66]">
+                  <div className="flex justify-between font-medium text-[#111111]">
                     <span>{receipt.discountLabel}</span>
                     <span className="tabular-nums">-{formatKRW(receipt.discount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[#524F4A]">
+                <div className="flex justify-between text-[#555555]">
                   <span>배송비</span>
                   <span className="tabular-nums">
                     {receipt.shippingFee === 0 ? '무료' : formatKRW(receipt.shippingFee)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-[#E8E3D9] pt-3 font-semibold text-[#1A1917]">
+                <div className="flex justify-between border-t border-[#EAEAEA] pt-3 font-semibold text-[#111111]">
                   <span>총 결제 금액</span>
                   <span className="tabular-nums">{formatKRW(receipt.total)}</span>
                 </div>
@@ -273,7 +273,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={handleCloseDrawer}
-                  className="w-full min-h-[44px] cursor-pointer rounded-md bg-[#1E1D1B] py-3 text-sm font-medium text-[#FDFCF9] transition-colors hover:bg-[#35332F]"
+                  className="w-full min-h-[44px] cursor-pointer bg-[#111111] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#333333]"
                 >
                   쇼핑 계속하기
                 </button>
@@ -281,7 +281,7 @@ export function CartDrawer({
                   href={OFFICIAL_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#DDD6C9] bg-[#FAF8F3] py-3 text-xs font-medium text-[#1E1D1B] transition-colors hover:bg-[#EFECE4]"
+                  className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 border border-[#D4D4D4] bg-white py-3 text-xs font-medium text-[#111111] transition-colors hover:border-[#111111]"
                 >
                   <span>정샘물뷰티 공식몰 (jsmbeauty.com) 바로가기</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -290,19 +290,19 @@ export function CartDrawer({
             </div>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <ShoppingBag className="mb-3 h-8 w-8 text-[#9E978B]" aria-hidden="true" />
-              <p className="font-serif-display text-base font-medium text-[#1A1917]">
+              <ShoppingBag className="mb-3 h-8 w-8 text-[#999999]" aria-hidden="true" />
+              <p className="font-modern-display text-base font-semibold text-[#111111]">
                 장바구니가 비어 있습니다
               </p>
-              <p className="mt-1.5 text-xs text-[#6B6760]">
+              <p className="mt-1.5 text-xs text-[#666666]">
                 한글날 한정 수막새 에디션 제품을 담아보세요.
               </p>
             </div>
           ) : view === 'cart' ? (
             <div className="space-y-6">
-              <div className="rounded-md bg-[#F5F2EC] px-4 py-2.5 text-xs text-[#45423E]">
+              <div className="border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-2.5 text-xs text-[#555555]">
                 {shippingFee === 0 ? (
-                  <span className="font-medium text-[#4E6B66]">
+                  <span className="font-semibold text-[#111111]">
                     50,000원 이상 구매로 무료 배송이 적용되었습니다.
                   </span>
                 ) : (
@@ -312,13 +312,13 @@ export function CartDrawer({
                 )}
               </div>
 
-              <ul className="divide-y divide-[#EFECE4]">
+              <ul className="divide-y divide-[#EAEAEA]">
                 {items.map((item) => (
                   <li
                     key={`${item.productId}-${item.optionId}`}
                     className="flex gap-4 py-4 first:pt-0"
                   >
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded border border-[#E8E3D9] bg-[#F5F2EC]">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden border border-[#EAEAEA] bg-[#F5F5F5]">
                       <ResilientImage
                         src={item.image}
                         alt={item.name}
@@ -328,45 +328,45 @@ export function CartDrawer({
                     <div className="flex flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-medium text-[#1A1917] leading-snug">
+                          <p className="text-sm font-medium text-[#111111] leading-snug">
                             {item.name}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#6B6760]">{item.optionLabel}</p>
+                          <p className="mt-0.5 text-xs text-[#666666]">{item.optionLabel}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => onRemoveItem(item.productId, item.optionId)}
                           aria-label={`${item.name} 삭제`}
-                          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded text-[#8A847A] hover:bg-[#F5F2EC] hover:text-[#1A1917]"
+                          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-[#737373] hover:bg-[#F5F5F5] hover:text-[#111111]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
 
                       <div className="mt-3 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded border border-[#DDD6C9] bg-[#FAF8F3]">
+                        <div className="inline-flex items-center border border-[#D4D4D4] bg-white">
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(item.productId, item.optionId, -1)}
                             aria-label="수량 줄이기"
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#1E1D1B] hover:bg-[#EFECE4]"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#111111] hover:bg-[#F5F5F5]"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
-                          <span className="w-7 text-center text-xs font-medium tabular-nums">
+                          <span className="w-7 text-center text-xs font-medium tabular-nums text-[#111111]">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(item.productId, item.optionId, 1)}
                             aria-label="수량 늘리기"
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#1E1D1B] hover:bg-[#EFECE4]"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-[#111111] hover:bg-[#F5F5F5]"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
 
-                        <span className="text-sm font-semibold tabular-nums text-[#1A1917]">
+                        <span className="text-sm font-semibold tabular-nums text-[#111111]">
                           {formatKRW(item.price * item.quantity)}
                         </span>
                       </div>
@@ -375,24 +375,24 @@ export function CartDrawer({
                 ))}
               </ul>
 
-              <div className="border-t border-[#E8E3D9] pt-4">
+              <div className="border-t border-[#EAEAEA] pt-4">
                 {hasValidAppCoupon && appCoupon && (
-                  <div className="mb-3 flex items-center justify-between gap-2 rounded-md border border-[#DCE5E2] bg-[#F3F7F6] px-3 py-2.5 text-xs">
+                  <div className="mb-3 flex items-center justify-between gap-2 border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-xs">
                     <div>
-                      <p className="font-semibold text-[#1A1917]">
+                      <p className="font-semibold text-[#111111]">
                         보유 APP 할인 {formatKRW(appCoupon.amount)}
                       </p>
-                      <p className="text-[11px] text-[#4E6B66]">오늘 24:00까지 사용 가능</p>
+                      <p className="text-[11px] text-[#555555]">오늘 24:00까지 사용 가능</p>
                     </div>
                     <button
                       type="button"
                       onClick={() =>
                         onApplyCoupon(appliedCoupon === 'APP2000' ? null : 'APP2000')
                       }
-                      className={`min-h-[32px] cursor-pointer rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                      className={`min-h-[32px] cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                         appliedCoupon === 'APP2000'
-                          ? 'bg-[#1E1D1B] text-[#FDFCF9]'
-                          : 'border border-[#4E6B66] bg-white text-[#4E6B66] hover:bg-[#4E6B66] hover:text-white'
+                          ? 'bg-[#111111] text-white'
+                          : 'border border-[#111111] bg-white text-[#111111] hover:bg-[#111111] hover:text-white'
                       }`}
                     >
                       {appliedCoupon === 'APP2000' ? '적용 중' : '적용하기'}
@@ -407,17 +407,17 @@ export function CartDrawer({
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="쿠폰 코드 입력 (예: APP2000)"
                     aria-label="할인 쿠폰 코드"
-                    className="flex-1 rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2 text-xs text-[#1A1917] placeholder:text-[#8A847A] focus:border-[#4E6B66] focus:outline-none"
+                    className="flex-1 border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="cursor-pointer rounded-md border border-[#DDD6C9] bg-[#EFECE4] px-3.5 py-2 text-xs font-medium text-[#1E1D1B] whitespace-nowrap hover:bg-[#E5E0D5]"
+                    className="cursor-pointer border border-[#CCCCCC] bg-white px-3.5 py-2 text-xs font-medium text-[#111111] whitespace-nowrap hover:border-[#111111]"
                   >
                     적용
                   </button>
                 </form>
                 {appliedCoupon && (
-                  <div className="mt-2 flex items-center justify-between text-xs text-[#4E6B66]">
+                  <div className="mt-2 flex items-center justify-between text-xs font-medium text-[#111111]">
                     <span>
                       적용된 쿠폰: {appliedCoupon} (
                       {appliedCoupon === 'APP2000' ? '2,000원 할인' : '10% 할인'})
@@ -425,28 +425,28 @@ export function CartDrawer({
                     <button
                       type="button"
                       onClick={() => onApplyCoupon(null)}
-                      className="cursor-pointer underline hover:text-[#1A1917]"
+                      className="cursor-pointer text-[#555555] underline hover:text-[#111111]"
                     >
                       해제
                     </button>
                   </div>
                 )}
                 {couponMessage && !appliedCoupon && (
-                  <p className="mt-1.5 text-xs text-[#7D4B43]">{couponMessage}</p>
+                  <p className="mt-1.5 text-xs text-[#DC2626]">{couponMessage}</p>
                 )}
               </div>
             </div>
           ) : (
             <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
-              <div className="rounded-md bg-[#F5F2EC] p-4 text-xs text-[#45423E]">
-                <p className="font-medium text-[#1A1917]">주문 상품 {items.length}건</p>
-                <p className="mt-1 text-[#6B6760]">
+              <div className="border border-[#EAEAEA] bg-[#FAFAFA] p-4 text-xs text-[#555555]">
+                <p className="font-semibold text-[#111111]">주문 상품 {items.length}건</p>
+                <p className="mt-1 text-[#666666]">
                   신용카드 · 간편결제 · 착불/안심배송 지원 (한글날 특별 한지 포장 무료)
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#45423E]" htmlFor="checkout-name">
+                <label className="block text-xs font-medium text-[#444444]" htmlFor="checkout-name">
                   수령인 성함
                 </label>
                 <input
@@ -456,12 +456,12 @@ export function CartDrawer({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="홍길동"
-                  className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                  className="mt-1 w-full border border-[#D4D4D4] bg-white px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#45423E]" htmlFor="checkout-phone">
+                <label className="block text-xs font-medium text-[#444444]" htmlFor="checkout-phone">
                   연락처
                 </label>
                 <input
@@ -471,14 +471,14 @@ export function CartDrawer({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="010-0000-0000"
-                  className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                  className="mt-1 w-full border border-[#D4D4D4] bg-white px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-1">
                   <label
-                    className="block text-xs font-medium text-[#45423E]"
+                    className="block text-xs font-medium text-[#444444]"
                     htmlFor="checkout-postal"
                   >
                     우편번호
@@ -489,12 +489,12 @@ export function CartDrawer({
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="06035"
-                    className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm tabular-nums text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                    className="mt-1 w-full border border-[#D4D4D4] bg-white px-3 py-2.5 text-sm tabular-nums text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
                   />
                 </div>
                 <div className="col-span-2">
                   <label
-                    className="block text-xs font-medium text-[#45423E]"
+                    className="block text-xs font-medium text-[#444444]"
                     htmlFor="checkout-address"
                   >
                     배송지 주소
@@ -506,13 +506,13 @@ export function CartDrawer({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="서울시 강남구 도산대로 123"
-                    className="mt-1 w-full rounded-md border border-[#DDD6C9] bg-[#FAF8F3] px-3 py-2.5 text-sm text-[#1A1917] focus:border-[#4E6B66] focus:outline-none"
+                    className="mt-1 w-full border border-[#D4D4D4] bg-white px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-[#45423E]">결제 수단 선택</span>
+                <span className="block text-xs font-medium text-[#444444]">결제 수단 선택</span>
                 <div className="mt-2 grid grid-cols-3 gap-2">
                   {(['naverpay', 'card', 'cod'] as const).map((method) => {
                     const isSelected = paymentMethod === method;
@@ -521,10 +521,10 @@ export function CartDrawer({
                         key={method}
                         type="button"
                         onClick={() => setPaymentMethod(method)}
-                        className={`min-h-[40px] cursor-pointer rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
+                        className={`min-h-[40px] cursor-pointer border px-2 py-2 text-xs font-medium transition-colors ${
                           isSelected
-                            ? 'border-[#1E1D1B] bg-[#1E1D1B] text-[#FDFCF9]'
-                            : 'border-[#DDD6C9] bg-[#FAF8F3] text-[#45423E] hover:border-[#9E978B]'
+                            ? 'border-[#111111] bg-[#111111] text-white'
+                            : 'border-[#D4D4D4] bg-white text-[#111111] hover:border-[#111111]'
                         }`}
                       >
                         {method === 'naverpay' && 'N Pay'}
@@ -536,12 +536,12 @@ export function CartDrawer({
                 </div>
               </div>
 
-              {formError && <p className="text-xs font-medium text-[#8C3B32]">{formError}</p>}
+              {formError && <p className="text-xs font-medium text-[#DC2626]">{formError}</p>}
 
               <button
                 type="button"
                 onClick={() => setView('cart')}
-                className="cursor-pointer text-xs font-medium text-[#524F4A] underline underline-offset-4 hover:text-[#1A1917]"
+                className="cursor-pointer text-xs font-medium text-[#555555] underline underline-offset-4 hover:text-[#111111]"
               >
                 ← 장바구니로 돌아가기
               </button>
@@ -550,14 +550,14 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && view !== 'confirmed' && (
-          <div className="border-t border-[#E8E3D9] bg-[#FAF8F3] px-6 py-5">
-            <div className="space-y-1.5 text-xs text-[#524F4A]">
+          <div className="border-t border-[#EAEAEA] bg-[#FAFAFA] px-6 py-5">
+            <div className="space-y-1.5 text-xs text-[#555555]">
               <div className="flex justify-between">
                 <span>상품 금액</span>
                 <span className="tabular-nums">{formatKRW(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#4E6B66]">
+                <div className="flex justify-between font-medium text-[#111111]">
                   <span>{discountLabel}</span>
                   <span className="tabular-nums">-{formatKRW(discount)}</span>
                 </div>
@@ -570,9 +570,9 @@ export function CartDrawer({
               </div>
             </div>
 
-            <div className="mt-3 flex items-baseline justify-between border-t border-[#E8E3D9] pt-3">
-              <span className="text-sm font-medium text-[#1A1917]">결제 예정 금액</span>
-              <span className="text-lg font-semibold tabular-nums text-[#1A1917]">
+            <div className="mt-3 flex items-baseline justify-between border-t border-[#EAEAEA] pt-3">
+              <span className="text-sm font-medium text-[#111111]">결제 예정 금액</span>
+              <span className="text-lg font-semibold tabular-nums text-[#111111]">
                 {formatKRW(total)}
               </span>
             </div>
@@ -581,7 +581,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setView('checkout')}
-                className="mt-4 w-full min-h-[44px] cursor-pointer rounded-md bg-[#1E1D1B] py-3 text-sm font-medium text-[#FDFCF9] transition-colors hover:bg-[#35332F]"
+                className="mt-4 w-full min-h-[44px] cursor-pointer bg-[#111111] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#333333]"
               >
                 주문하기
               </button>
@@ -589,7 +589,7 @@ export function CartDrawer({
               <button
                 type="submit"
                 form="checkout-form"
-                className="mt-4 w-full min-h-[44px] cursor-pointer rounded-md bg-[#4E6B66] py-3 text-sm font-medium text-white transition-colors hover:bg-[#3F5854]"
+                className="mt-4 w-full min-h-[44px] cursor-pointer bg-[#111111] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#333333]"
               >
                 {formatKRW(total)} 결제 확정하기
               </button>

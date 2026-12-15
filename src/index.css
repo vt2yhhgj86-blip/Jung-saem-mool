@@ -2,22 +2,31 @@
 
 @layer base {
   :root {
-    --font-serif-kr: 'Noto Serif KR', Georgia, serif;
-    --font-sans-kr: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-gungsuh-kr: 'Gungsuh', 'GungsuhChe', '궁서체', '궁서', 'Song Myung', 'Noto Serif KR', serif;
+    --font-display-kr: 'Montserrat', 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans-kr: 'Montserrat', 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-gungsuh-kr: 'Cormorant Garamond', 'Gungsuh', 'Song Myung', serif;
+    --font-rank-serif: 'Cormorant Garamond', Georgia, serif;
   }
 
   html {
     font-family: var(--font-sans-kr);
     scroll-behavior: smooth;
+    letter-spacing: -0.012em;
   }
 
-  .font-serif-display {
-    font-family: var(--font-serif-kr);
+  .font-serif-display,
+  .font-modern-display {
+    font-family: var(--font-display-kr);
+    letter-spacing: -0.025em;
   }
 
   .font-gungsuh {
     font-family: var(--font-gungsuh-kr);
+  }
+
+  .font-rank-italic {
+    font-family: var(--font-display-kr);
+    font-style: normal;
   }
 
   .card-perspective {

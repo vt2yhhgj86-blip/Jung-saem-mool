@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ExternalLink, RotateCcw } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import { BestSellerSection } from './components/BestSellerSection';
 import { CartDrawer, CartItem } from './components/CartDrawer';
-import { CushionVisual } from './components/CushionVisual';
+import { EditorialStoryBands } from './components/EditorialStoryBands';
+import { FloatingPromoAd } from './components/FloatingPromoAd';
 import { Header } from './components/Header';
+import { HeroCarousel } from './components/HeroCarousel';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ResilientImage } from './components/ResilientImage';
 import { SumaksaeGameSection } from './components/SumaksaeGameSection';
 import {
-  CRAFT_MEDIA,
+  AWARD_PLACARD,
   HERO_GALLERY,
   OFFICIAL_COMPANY,
   OFFICIAL_STORE_URL,
   PRODUCTS,
+  PROMO_DUO_PRODUCT,
   Product,
-  ProductCategory,
-  formatKRW,
 } from './data/edition';
 import {
   AppDiscountCoupon,
@@ -23,14 +25,14 @@ import {
 } from './utils/sumaksaeReward';
 
 export default function App() {
-  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const [lipShowShade, setLipShowShade] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState<ProductCategory>('all');
+  const [cushionOpenMap, setCushionOpenMap] = useState<Record<string, boolean>>({});
+  const [cushionSlideStepMap, setCushionSlideStepMap] = useState<Record<string, number>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     PRODUCTS.forEach((p) => {
       initial[p.id] = p.options[0]?.id || '';
     });
+    initial[PROMO_DUO_PRODUCT.id] = PROMO_DUO_PRODUCT.options[0]?.id || '';
     return initial;
   });
 
@@ -43,6 +45,7 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartInitialView, setCartInitialView] = useState<'cart' | 'checkout'>('cart');
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
+  const [promoAdVisible, setPromoAdVisible] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -99,7 +102,7 @@ export default function App() {
           optionLabel: option.label,
           name: product.name,
           price: product.price,
-          image: product.image,
+          image: option.image || product.image,
           quantity,
         },
       ];
@@ -137,13 +140,8 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const filteredProducts =
-    categoryFilter === 'all'
-      ? PRODUCTS
-      : PRODUCTS.filter((product) => product.category === categoryFilter);
-
   return (
-    <div className="min-h-screen bg-[#FDFCF9] text-[#1E1D1B]">
+    <div className="min-h-screen bg-white text-[#111111]">
       <Header
         cartCount={totalCartCount}
         onOpenCart={() => {
@@ -153,334 +151,46 @@ export default function App() {
       />
 
       <main>
-        {/* Hero Section */}
+        {/* Full-Bleed Continuous Slow-Moving Photo Ribbon */}
+        <HeroCarousel slides={HERO_GALLERY} />
+
+        {/* HERA-style Ranked Best Seller Grid */}
+        <BestSellerSection
+          products={PRODUCTS}
+          selectedOptions={selectedOptions}
+          cushionOpenMap={cushionOpenMap}
+          cushionSlideStepMap={cushionSlideStepMap}
+          onChangeOption={(productId, optionId) =>
+            setSelectedOptions((prev) => ({ ...prev, [productId]: optionId }))
+          }
+          onChangeCushionOpen={(productId, isOpen) => {
+            setCushionSlideStepMap((prev) => ({
+              ...prev,
+              [productId]: (prev[productId] || 0) + 1,
+            }));
+            setCushionOpenMap((prev) => ({ ...prev, [productId]: isOpen }));
+          }}
+          onOpenModal={setActiveModalProduct}
+          onAddToCart={(product, optionId) => handleAddToCart(product, optionId, 1)}
+          onBuyNow={(product, optionId) => handleBuyNow(product, optionId, 1)}
+        />
+
+        {/* HERA-style Alternating Editorial Product Story Bands */}
+        <EditorialStoryBands onOpenModal={setActiveModalProduct} />
+
+        {/* 2025 Forbes Brand Award Placard */}
         <section
-          id="hero"
-          className="border-b border-[#E8E3D9] bg-gradient-to-b from-[#F5F2EC] to-[#FDFCF9] py-12 sm:py-16 lg:py-20"
+          aria-label="브랜드 수상 안내"
+          className="border-t border-[#EAEAEA] bg-white py-12 sm:py-14"
         >
-          <div className="mx-auto grid max-w-6xl items-stretch gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-            <div className="flex flex-col justify-center lg:col-span-6">
-              <p className="text-xs font-medium tracking-wide text-[#4E6B66]">
-                10월 9일 한글날 한정 출시 · 수막새 에디션
-              </p>
-
-              <h1
-                className="font-serif-display mt-4 font-semibold leading-[1.32] text-[#1A1917] text-balance"
-                style={{ fontSize: 'clamp(2rem, 3.6vw, 3.125rem)' }}
-              >
-                피부 결, 고운
-                <br />
-                우리말의 결에 스며들다
-              </h1>
-
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <a
-                  href="#collection"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#1E1D1B] px-6 py-3 text-sm font-medium text-[#FDFCF9] whitespace-nowrap transition-colors duration-150 hover:bg-[#35332F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4E6B66]"
-                >
-                  <span>한정 컬렉션 보기</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#EFECE4]">
-                {activeHeroIndex === 0 ? (
-                  <CushionVisual
-                    mode="closed"
-                    src={HERO_GALLERY[0].image}
-                    alt={HERO_GALLERY[0].alt}
-                    shadeId={selectedOptions['nudy-cushion-sumaksae'] || '21-nudy'}
-                  />
-                ) : (
-                  <ResilientImage
-                    src={HERO_GALLERY[activeHeroIndex].image}
-                    alt={HERO_GALLERY[activeHeroIndex].alt}
-                    fallbackTitle={HERO_GALLERY[activeHeroIndex].label}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="에디션 비주얼 전환"
-                className="mt-3 flex flex-wrap items-center justify-end gap-2"
-              >
-                {HERO_GALLERY.map((item, idx) => {
-                  const isActive = idx === activeHeroIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveHeroIndex(idx)}
-                      className={`inline-flex min-h-[36px] cursor-pointer items-center rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                        isActive
-                          ? 'border-[#1E1D1B] bg-[#1E1D1B] text-[#FDFCF9]'
-                          : 'border-[#DDD6C9] bg-[#FAF8F3] text-[#524F4A] hover:border-[#9E978B]'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Featured Collection Grid */}
-        <section id="collection" className="py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-6 border-b border-[#E8E3D9] pb-6 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-medium text-[#4E6B66]">
-                  10월 9일 리미티드 컬렉션
-                </p>
-                <h2 className="font-serif-display mt-1.5 text-2xl font-semibold text-[#1A1917] sm:text-3xl">
-                  한글날 한정 기획 세트
-                </h2>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="컬렉션 카테고리 필터"
-                className="inline-flex w-fit items-center gap-1 rounded-md border border-[#E4DEC9] bg-[#F5F2EC] p-1"
-              >
-                {[
-                  { id: 'all' as const, label: '전체' },
-                  { id: 'base' as const, label: '베이스 메이크업' },
-                  { id: 'care' as const, label: '립 케어' },
-                ].map((tab) => {
-                  const isActive = categoryFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setCategoryFilter(tab.id)}
-                      className={`min-h-[36px] cursor-pointer rounded px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                        isActive
-                          ? 'bg-[#FDFCF9] text-[#1A1917] shadow-xs'
-                          : 'text-[#5E5A54] hover:text-[#1A1917]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2">
-              {filteredProducts.map((product) => {
-                const activeOptionId =
-                  selectedOptions[product.id] || product.options[0]?.id || '';
-                const activeOption =
-                  product.options.find((opt) => opt.id === activeOptionId) || product.options[0];
-                const showingLipOpenPhoto =
-                  product.id === 'lip-glow-goun' && lipShowShade && Boolean(activeOption?.image);
-
-                return (
-                  <article
-                    key={product.id}
-                    className="group flex flex-col justify-between rounded-lg border border-[#E8E3D9] bg-[#FAF8F3] p-5 transition-transform duration-150 hover:-translate-y-0.5"
-                  >
-                    <div>
-                      <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[#EFECE4]">
-                        <button
-                          type="button"
-                          onClick={() => setActiveModalProduct(product)}
-                          className="block h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4E6B66]"
-                          aria-label={`${product.name} 상세 보기`}
-                        >
-                          {product.id === 'nudy-cushion-sumaksae' ? (
-                            <CushionVisual
-                              mode="open"
-                              src={product.image}
-                              alt={product.imageAlt}
-                              shadeId={activeOptionId}
-                            />
-                          ) : (
-                            <ResilientImage
-                              src={
-                                showingLipOpenPhoto && activeOption.image
-                                  ? activeOption.image
-                                  : product.image
-                              }
-                              alt={
-                                showingLipOpenPhoto && activeOption.imageAlt
-                                  ? activeOption.imageAlt
-                                  : product.imageAlt
-                              }
-                              fallbackTitle={product.name}
-                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                            />
-                          )}
-                        </button>
-
-                        {showingLipOpenPhoto && (
-                          <button
-                            type="button"
-                            onClick={() => setLipShowShade(false)}
-                            className="absolute right-3 bottom-3 inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded bg-[#FDFCF9]/95 px-2.5 py-1 text-[11px] font-medium text-[#1A1917] shadow-xs transition-colors hover:bg-white"
-                          >
-                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                            <span>외관 사진</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="mt-5">
-                        <p className="text-xs font-medium text-[#4E6B66]">
-                          {product.metadataLine} · {product.availability}
-                        </p>
-
-                        <h3 className="mt-1.5 text-base font-semibold leading-snug text-[#1A1917]">
-                          <button
-                            type="button"
-                            onClick={() => setActiveModalProduct(product)}
-                            className="cursor-pointer text-left hover:underline hover:underline-offset-4"
-                          >
-                            {product.name}
-                          </button>
-                        </h3>
-
-                        <p className="mt-2 text-[15px] font-semibold tabular-nums text-[#1A1917]">
-                          {formatKRW(product.price)}
-                        </p>
-                      </div>
-
-                      <div className="mt-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {product.options.map((option) => {
-                            const isSelected =
-                              product.id === 'lip-glow-goun'
-                                ? lipShowShade && option.id === activeOptionId
-                                : option.id === activeOptionId;
-                            return (
-                              <button
-                                key={option.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedOptions((prev) => ({
-                                    ...prev,
-                                    [product.id]: option.id,
-                                  }));
-                                  if (product.id === 'lip-glow-goun') {
-                                    setLipShowShade(true);
-                                  }
-                                }}
-                                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${
-                                  isSelected
-                                    ? 'border-[#1E1D1B] bg-[#1E1D1B] font-medium text-[#FDFCF9]'
-                                    : 'border-[#DDD6C9] bg-[#FDFCF9] text-[#524F4A] hover:border-[#9E978B]'
-                                }`}
-                              >
-                                {option.swatchHex && (
-                                  <span
-                                    className="h-2.5 w-2.5 rounded-full border border-black/15"
-                                    style={{ backgroundColor: option.swatchHex }}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span>{option.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-6 flex gap-2.5 pt-4 border-t border-[#ECE6DA]">
-                      <button
-                        type="button"
-                        onClick={() => handleAddToCart(product, activeOptionId, 1)}
-                        className="flex-1 min-h-[42px] cursor-pointer rounded-md bg-[#EAE3D9] px-3 py-2 text-xs font-medium text-[#222222] whitespace-nowrap transition-colors hover:bg-[#DFD6C9]"
-                      >
-                        장바구니
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleBuyNow(product, activeOptionId, 1)}
-                        className="flex-1 min-h-[42px] cursor-pointer rounded-md bg-[#1A1A1A] px-3 py-2 text-xs font-medium text-[#FDFCF9] whitespace-nowrap transition-colors hover:bg-[#35332F]"
-                      >
-                        바로구매
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Craftsmanship Story */}
-        <section id="craft" className="border-t border-[#E8E3D9] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-6">
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#EFECE4] lg:h-full">
-                  <ResilientImage
-                    src={CRAFT_MEDIA.image}
-                    alt={CRAFT_MEDIA.alt}
-                    fallbackTitle="수막새와 청자, 한지의 미학"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-center lg:col-span-6">
-                <p className="text-xs font-medium text-[#4E6B66]">장인정신 · 에디션 스토리</p>
-                <h2 className="font-serif-display mt-2 text-2xl font-semibold leading-snug text-[#1A1917] sm:text-3xl text-balance">
-                  천년의 미소를 빚어낸
-                  <br />
-                  수막새 연화문의 온기
-                </h2>
-                <p className="mt-4 text-sm leading-[1.8] text-[#524F4A]">
-                  처마 끝에서 비바람을 막아내며 천 년의 시간을 견딘 신라 수막새처럼, 피부가
-                  타고난 고유의 결을 단단히 지키면서도 맑은 빛을 잃지 않도록 설계했습니다.
-                  고려 청자의 은은한 비색과 전통 한지의 포근한 질감을 패키지 전반에 담아
-                  한글날의 품격을 전합니다.
-                </p>
-
-                <dl className="mt-8 grid grid-cols-1 gap-5 border-t border-[#E8E3D9] pt-6 sm:grid-cols-3">
-                  <div>
-                    <dt className="text-xs text-[#6B6760]">한정 생산</dt>
-                    <dd className="mt-1 text-sm font-semibold tabular-nums text-[#1A1917]">
-                      1,009 세트
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[#6B6760]">문양 모티브</dt>
-                    <dd className="mt-1 text-sm font-semibold text-[#1A1917]">
-                      신라 연화문 수막새
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[#6B6760]">지함 공예</dt>
-                    <dd className="mt-1 text-sm font-semibold text-[#1A1917]">
-                      친환경 전통 한지
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-6">
-                  <a
-                    href={OFFICIAL_STORE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[#4E6B66] underline underline-offset-4 transition-colors hover:text-[#1A1917]"
-                  >
-                    <span>정샘물뷰티 공식 온라인몰 (jsmbeauty.com) 전체 라인업 보기</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="aspect-[2360/822] w-full overflow-hidden border border-[#E5E5E5] bg-[#152437]">
+              <ResilientImage
+                src={AWARD_PLACARD.image}
+                alt={AWARD_PLACARD.alt}
+                fallbackTitle="JUNG SAEM MOOL · 2025년 고객신뢰도 1위 프리미엄 브랜드 대상"
+                className="block h-auto w-full -translate-y-[25.73%]"
+              />
             </div>
           </div>
         </section>
@@ -508,9 +218,9 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E8E3D9] bg-[#F5F2EC] py-10 text-center text-xs leading-relaxed text-[#5E5A54]">
+      <footer className="border-t border-[#1F1F1F] bg-[#0B0B0B] py-12 text-center text-xs leading-relaxed text-[#A3A3A3]">
         <div className="mx-auto flex max-w-6xl flex-col items-center px-4 sm:px-6 lg:px-8">
-          <p className="font-gungsuh text-2xl font-normal tracking-[0.22em] text-[#1A1917]">
+          <p className="font-gungsuh text-2xl font-semibold tracking-[0.26em] text-white">
             정샘물
           </p>
           <p className="mt-3">
@@ -527,15 +237,15 @@ export default function App() {
               href={OFFICIAL_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#4E6B66] underline underline-offset-4 hover:text-[#1A1917]"
+              className="inline-flex items-center gap-1 font-medium text-[#E5E5E5] underline underline-offset-4 hover:text-white"
             >
               <span>정샘물뷰티 공식몰 (jsmbeauty.com)</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
-            <span className="text-[#9E978B]" aria-hidden="true">
+            <span className="text-[#525252]" aria-hidden="true">
               ·
             </span>
-            <span className="text-[#7D7870]">
+            <span className="text-[#737373]">
               Copyright © JUNG SAEM MOOL Beauty All Rights Reserved.
             </span>
           </div>
@@ -548,8 +258,14 @@ export default function App() {
         initialOptionId={
           activeModalProduct ? selectedOptions[activeModalProduct.id] : undefined
         }
-        lipShowShade={lipShowShade}
-        onChangeLipShowShade={setLipShowShade}
+        cushionOpenMap={cushionOpenMap}
+        onChangeCushionOpen={(productId, isOpen) => {
+          setCushionSlideStepMap((prev) => ({
+            ...prev,
+            [productId]: (prev[productId] || 0) + 1,
+          }));
+          setCushionOpenMap((prev) => ({ ...prev, [productId]: isOpen }));
+        }}
         onClose={() => setActiveModalProduct(null)}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
@@ -576,11 +292,18 @@ export default function App() {
         }}
       />
 
+      {/* Left Floating Promo Ad */}
+      <FloatingPromoAd
+        visible={promoAdVisible}
+        onClose={() => setPromoAdVisible(false)}
+        onSelectPromo={(product) => setActiveModalProduct(product)}
+      />
+
       {/* Non-intrusive Toast */}
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-[#1E1D1B] px-5 py-2.5 text-xs font-medium text-[#FDFCF9] shadow-lg transition-all duration-200 ${
+        className={`pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 border border-black/15 bg-[#111111] px-5 py-2.5 text-xs font-medium text-white shadow-lg transition-all duration-200 ${
           toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >

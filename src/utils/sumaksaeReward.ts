@@ -1,9 +1,6 @@
-export type DailySlot = 'morning' | 'evening';
-
 export interface DailyPlayRecord {
   dateKey: string;
-  morningUsed: boolean;
-  eveningUsed: boolean;
+  playedToday: boolean;
 }
 
 export interface AppDiscountCoupon {
@@ -15,7 +12,7 @@ export interface AppDiscountCoupon {
   used: boolean;
 }
 
-const PLAY_STORAGE_KEY = 'jsm_sumaksae_daily_plays_v1';
+const PLAY_STORAGE_KEY = 'jsm_sumaksae_daily_play_once_v1';
 const COUPON_STORAGE_KEY = 'jsm_sumaksae_app_coupon_v1';
 
 export function getLocalDateKey(date: Date = new Date()): string {
@@ -30,6 +27,10 @@ export function getEndOfLocalDayTimestamp(date: Date = new Date()): number {
   return end.getTime();
 }
 
+export function getNextMidnightTimestamp(date: Date = new Date()): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 0, 0, 0, 0).getTime();
+}
+
 export function loadDailyPlayRecord(now: Date = new Date()): DailyPlayRecord {
   const todayKey = getLocalDateKey(now);
   try {
@@ -39,8 +40,7 @@ export function loadDailyPlayRecord(now: Date = new Date()): DailyPlayRecord {
       if (parsed && parsed.dateKey === todayKey) {
         return {
           dateKey: todayKey,
-          morningUsed: Boolean(parsed.morningUsed),
-          eveningUsed: Boolean(parsed.eveningUsed),
+          playedToday: Boolean(parsed.playedToday),
         };
       }
     }
@@ -49,8 +49,7 @@ export function loadDailyPlayRecord(now: Date = new Date()): DailyPlayRecord {
   }
   return {
     dateKey: todayKey,
-    morningUsed: false,
-    eveningUsed: false,
+    playedToday: false,
   };
 }
 
@@ -60,92 +59,6 @@ export function saveDailyPlayRecord(record: DailyPlayRecord): void {
   } catch {
     // Ignore storage write errors
   }
-}
-
-export function getScheduleStatus(now: Date = new Date(), record: DailyPlayRecord) {
-  const hour = now.getHours();
-  const todayKey = getLocalDateKey(now);
-  const currentRecord =
-    record.dateKey === todayKey
-      ? record
-      : { dateKey: todayKey, morningUsed: false, eveningUsed: false };
-
-  // Morning slot: 10:00 ~ 20:59
-  // Evening slot: 21:00 ~ 23:59
-  let activeSlot: DailySlot | null = null;
-  if (hour >= 10 && hour < 21 && !currentRecord.morningUsed) {
-    activeSlot = 'morning';
-  } else if (hour >= 21 && !currentRecord.eveningUsed) {
-    activeSlot = 'evening';
-  }
-
-  let morningStatus: 'waiting' | 'available' | 'completed' | 'missed';
-  if (hour < 10) {
-    morningStatus = 'waiting';
-  } else if (currentRecord.morningUsed) {
-    morningStatus = 'completed';
-  } else if (hour < 21) {
-    morningStatus = 'available';
-  } else {
-    morningStatus = 'missed';
-  }
-
-  let eveningStatus: 'waiting' | 'available' | 'completed';
-  if (hour < 21) {
-    eveningStatus = 'waiting';
-  } else if (currentRecord.eveningUsed) {
-    eveningStatus = 'completed';
-  } else {
-    eveningStatus = 'available';
-  }
-
-  // Next open target timestamp
-  let nextOpenLabel = '';
-  let nextOpenTarget: number | null = null;
-  if (!activeSlot) {
-    if (hour < 10) {
-      nextOpenLabel = '오늘 오전 10:00 오픈';
-      nextOpenTarget = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate(),
-        10,
-        0,
-        0,
-        0
-      ).getTime();
-    } else if (hour < 21) {
-      nextOpenLabel = '오늘 오후 09:00 오픈';
-      nextOpenTarget = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate(),
-        21,
-        0,
-        0,
-        0
-      ).getTime();
-    } else {
-      nextOpenLabel = '내일 오전 10:00 오픈';
-      nextOpenTarget = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1,
-        10,
-        0,
-        0,
-        0
-      ).getTime();
-    }
-  }
-
-  return {
-    activeSlot,
-    morningStatus,
-    eveningStatus,
-    nextOpenLabel,
-    nextOpenTarget,
-  };
 }
 
 export function loadValidAppCoupon(now: Date = new Date()): AppDiscountCoupon | null {
@@ -168,7 +81,7 @@ export function loadValidAppCoupon(now: Date = new Date()): AppDiscountCoupon | 
 export function issueTodayAppCoupon(now: Date = new Date()): AppDiscountCoupon {
   const coupon: AppDiscountCoupon = {
     code: 'APP2000',
-    label: '수막새 게임 APP 할인',
+    label: '수막새 무늬 맞추기 APP 할인',
     amount: 2000,
     issuedDateKey: getLocalDateKey(now),
     expiresAt: getEndOfLocalDayTimestamp(now),

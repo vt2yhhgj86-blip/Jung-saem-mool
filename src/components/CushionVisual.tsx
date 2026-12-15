@@ -79,9 +79,7 @@ export function CushionVisual({
           >
             <motion.div
               animate={{
-                scale: [1.06, 1.105, 1.06],
-                y: [-3, 3, -3],
-                rotate: [-0.9, 0.9, -0.9],
+                y: [-2, 2, -2],
               }}
               transition={{
                 duration: 6.5,
@@ -93,8 +91,8 @@ export function CushionVisual({
               <ResilientImage
                 src={src}
                 alt={alt}
-                fallbackTitle="정샘물 수막새 한글날 에디션"
-                className="h-full w-full object-cover"
+                fallbackTitle="정샘물 수막새 에디션"
+                className="h-full w-full object-contain"
               />
             </motion.div>
           </motion.div>
@@ -136,9 +134,9 @@ export function CushionVisual({
 
   // Follow the exact downward curve of the white lid's bottom edge so tint never touches the lid
   const spongeClipPolygon =
-    'polygon(24% 48.8%, 32% 50.3%, 41% 51.8%, 50% 52.5%, 59% 51.8%, 68% 50.3%, 76% 48.8%, 78% 87%, 22% 87%)';
+    'polygon(25% 47%, 35% 49.5%, 50% 51.2%, 65% 49.5%, 75% 47%, 77% 86%, 23% 86%)';
   const spongeMask =
-    'radial-gradient(ellipse 23.6% 19.6% at 50.5% 64.8%, black 85%, transparent 98%)';
+    'radial-gradient(ellipse 22% 17% at 50.2% 65.5%, black 82%, transparent 98%)';
 
   return (
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
