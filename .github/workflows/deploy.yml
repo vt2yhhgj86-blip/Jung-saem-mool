@@ -37,8 +37,13 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build
-        # 저장소 이름(예: Jung-seam-mool)을 --base=/<저장소>/ 형태로 자동 적용합니다.
-        run: npm run build -- --base=/${{ github.event.repository.name }}/
+        run: |
+          REPO_NAME="${{ github.event.repository.name }}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            npm run build -- --base=/
+          else
+            npm run build -- --base="/$REPO_NAME/"
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

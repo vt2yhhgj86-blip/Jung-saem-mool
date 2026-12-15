@@ -35,6 +35,9 @@ export const OFFICIAL_COMPANY = {
 };
 
 export function withBase(assetPath: string): string {
+  if (/^(https?:|data:|blob:)/.test(assetPath)) {
+    return assetPath;
+  }
   const base = import.meta.env.BASE_URL || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
   const normalizedPath = assetPath.startsWith('/') ? assetPath.slice(1) : assetPath;
