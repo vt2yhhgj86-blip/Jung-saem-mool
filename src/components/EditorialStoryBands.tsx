@@ -84,12 +84,12 @@ export function EditorialStoryBands({ onOpenModal }: EditorialStoryBandsProps) {
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center md:grid-cols-2">
           <div className="order-2 flex flex-col items-start justify-center px-6 py-12 sm:px-10 md:order-1 md:py-16 lg:px-14">
             <h2 className="font-modern-display text-2xl font-bold tracking-[0.04em] text-[#111111] sm:text-3xl">
-              HANJI PACKAGE
+              GIFT PACKAGE
             </h2>
             <p className="mt-4 max-w-md text-sm leading-[1.8] text-[#3B3B3B]">
-              친환경 전통 한지의 포근한 결감 위에 수막새 연화문 양각 인장과 정샘물의 한글
-              서체를 더한 한글날 한정 지함 패키지입니다. 여는 순간부터 한국적 미감과 선물의
-              품격이 고스란히 전해지도록 제작했습니다.
+              정샘물의 백호 일러스트와 입체적인 물결 양각이 어우러진 한글날 한정 기프트
+              패키지입니다. 전용 지함 박스와 쇼핑백 구성으로 여는 순간부터 한국적 미감과
+              선물의 품격이 고스란히 전해집니다.
             </p>
             <a
               href="#collection"
@@ -99,12 +99,12 @@ export function EditorialStoryBands({ onOpenModal }: EditorialStoryBandsProps) {
             </a>
           </div>
 
-          <div className="order-1 aspect-[4/3] w-full overflow-hidden bg-[#EDEDED] md:order-2 md:aspect-auto md:h-[420px] lg:h-[460px]">
+          <div className="order-1 aspect-[4/3] w-full overflow-hidden bg-[#EAEAEF] md:order-2 md:aspect-auto md:h-[420px] lg:h-[460px]">
             <ResilientImage
               src={CRAFT_MEDIA.image}
               alt={CRAFT_MEDIA.alt}
-              fallbackTitle="HANJI PACKAGE"
-              className="h-full w-full object-cover"
+              fallbackTitle="GIFT PACKAGE"
+              className="h-full w-full object-cover object-[50%_44%]"
             />
           </div>
         </div>

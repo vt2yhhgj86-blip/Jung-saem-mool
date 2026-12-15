@@ -7,6 +7,7 @@ import { FloatingPromoAd } from './components/FloatingPromoAd';
 import { Header } from './components/Header';
 import { HeroCarousel } from './components/HeroCarousel';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { RefillSetSection } from './components/RefillSetSection';
 import { ResilientImage } from './components/ResilientImage';
 import { SumaksaeGameSection } from './components/SumaksaeGameSection';
 import {
@@ -16,6 +17,7 @@ import {
   OFFICIAL_STORE_URL,
   PRODUCTS,
   PROMO_DUO_PRODUCT,
+  REFILL_SET_PRODUCTS,
   Product,
 } from './data/edition';
 import {
@@ -30,6 +32,9 @@ export default function App() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     PRODUCTS.forEach((p) => {
+      initial[p.id] = p.options[0]?.id || '';
+    });
+    REFILL_SET_PRODUCTS.forEach((p) => {
       initial[p.id] = p.options[0]?.id || '';
     });
     initial[PROMO_DUO_PRODUCT.id] = PROMO_DUO_PRODUCT.options[0]?.id || '';
@@ -170,6 +175,14 @@ export default function App() {
             }));
             setCushionOpenMap((prev) => ({ ...prev, [productId]: isOpen }));
           }}
+          onOpenModal={setActiveModalProduct}
+          onAddToCart={(product, optionId) => handleAddToCart(product, optionId, 1)}
+          onBuyNow={(product, optionId) => handleBuyNow(product, optionId, 1)}
+        />
+
+        {/* Dedicated Refill Gift Set Section */}
+        <RefillSetSection
+          products={REFILL_SET_PRODUCTS}
           onOpenModal={setActiveModalProduct}
           onAddToCart={(product, optionId) => handleAddToCart(product, optionId, 1)}
           onBuyNow={(product, optionId) => handleBuyNow(product, optionId, 1)}

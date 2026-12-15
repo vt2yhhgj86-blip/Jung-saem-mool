@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { PROMO_DUO_PRODUCT, Product } from '../data/edition';
+import { PROMO_DUO_PRODUCT, Product, formatKRW } from '../data/edition';
 import { ResilientImage } from './ResilientImage';
 
 interface FloatingPromoAdProps {
@@ -46,6 +46,16 @@ export function FloatingPromoAd({
               fallbackTitle={PROMO_DUO_PRODUCT.name}
               className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
+          </div>
+          <div className="flex items-baseline justify-center gap-2 border-t border-black/10 bg-[#F5F5F5] px-2.5 py-2 text-center">
+            {PROMO_DUO_PRODUCT.originalPrice && (
+              <span className="text-[11px] text-[#777777] line-through tabular-nums">
+                {formatKRW(PROMO_DUO_PRODUCT.originalPrice)}
+              </span>
+            )}
+            <span className="text-xs font-bold text-[#111111] tabular-nums sm:text-[13px]">
+              {formatKRW(PROMO_DUO_PRODUCT.price)}
+            </span>
           </div>
         </button>
       </div>

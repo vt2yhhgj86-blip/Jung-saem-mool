@@ -61,7 +61,7 @@ export function BestSellerSection({
                 : product.imageAlt
               : activeOption?.imageAlt || product.imageAlt;
 
-            const isCeladonSerum = product.id === 'celadon-serum-sumaksae';
+            const isCeladonBottleZoom = product.id === 'celadon-serum-sumaksae';
             const slideStep = cushionSlideStepMap[product.id] || 0;
             const slideKey = supportsOpenCushion
               ? `${product.id}-${isCushionOpen ? activeOptionId : 'closed'}-${slideStep}`
@@ -110,7 +110,7 @@ export function BestSellerSection({
                       ) : (
                         <div
                           className={`h-full w-full ${
-                            isCeladonSerum ? 'scale-[1.12]' : ''
+                            isCeladonBottleZoom ? 'scale-[1.12]' : ''
                           }`}
                         >
                           <ResilientImage
@@ -153,39 +153,47 @@ export function BestSellerSection({
                     {formatKRW(product.price)}
                   </p>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    {product.options.map((option) => {
-                      const isSelected = option.id === activeOptionId;
+                  <div className="mt-3 flex min-h-[30px] flex-wrap items-center gap-1.5">
+                    {product.options.length > 1 ? (
+                      <>
+                        {product.options.map((option) => {
+                          const isSelected = supportsOpenCushion
+                            ? isCushionOpen && option.id === activeOptionId
+                            : option.id === activeOptionId;
 
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          title={option.label}
-                          aria-label={option.label}
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            onChangeOption(product.id, option.id);
-                            if (supportsOpenCushion) {
-                              onChangeCushionOpen(product.id, true);
-                            }
-                          }}
-                          className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-transform hover:scale-105 ${
-                            isSelected
-                              ? 'border-[#111111] ring-1 ring-[#111111] ring-offset-1 ring-offset-white'
-                              : 'border-[#D4D4D4]'
-                          }`}
-                        >
-                          <span
-                            className="h-4 w-4 rounded-full border border-black/10"
-                            style={{ backgroundColor: option.swatchHex || '#EAD0BD' }}
-                          />
-                        </button>
-                      );
-                    })}
-                    <span className="ml-1 truncate text-xs text-[#666666]">
-                      {activeOption.label}
-                    </span>
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              title={option.label}
+                              aria-label={option.label}
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                onChangeOption(product.id, option.id);
+                                if (supportsOpenCushion) {
+                                  onChangeCushionOpen(product.id, true);
+                                }
+                              }}
+                              className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-transform hover:scale-105 ${
+                                isSelected
+                                  ? 'border-[#111111] ring-1 ring-[#111111] ring-offset-1 ring-offset-white'
+                                  : 'border-[#D4D4D4]'
+                              }`}
+                            >
+                              <span
+                                className="h-4 w-4 rounded-full border border-black/10"
+                                style={{ backgroundColor: option.swatchHex || '#EAD0BD' }}
+                              />
+                            </button>
+                          );
+                        })}
+                        <span className="ml-1 truncate text-xs text-[#666666]">
+                          {supportsOpenCushion && !isCushionOpen ? '색상 선택' : activeOption.label}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-[#666666]">{activeOption.label}</span>
+                    )}
                   </div>
                 </div>
 

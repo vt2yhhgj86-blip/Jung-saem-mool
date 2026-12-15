@@ -14,6 +14,7 @@ export interface Product {
   metadataLine: string;
   availability: string;
   price: number;
+  originalPrice?: number;
   image: string;
   imageAlt: string;
   description: string;
@@ -57,8 +58,8 @@ export const HERO_GALLERY: HeroSlide[] = [
 ];
 
 export const CRAFT_MEDIA = {
-  image: withBase('/src/assets/images/editorial_hanji_package_1797317442500.jpg'),
-  alt: '친환경 전통 한지와 수막새 연화문 양각 인장이 새겨진 정샘물 지함 패키지',
+  image: withBase('/src/assets/images/gift_package.png'),
+  alt: '정샘물 백호 일러스트와 물결 양각이 담긴 한글날 한정 기프트 패키지 지함 박스와 쇼핑백',
 };
 
 export const AWARD_PLACARD = {
@@ -74,7 +75,7 @@ export const PRODUCTS: Product[] = [
     englishSubtitle: 'Sumaksae The Cover Cushion',
     metadataLine: '한글날 한정 에디션',
     availability: '한정 수량',
-    price: 48000,
+    price: 38000,
     image: withBase('/src/assets/images/bestseller_cover_cushion_nosplash_1797318193878.jpg'),
     imageAlt: '정샘물 수막새 더 커버 쿠션 뚜껑 닫힌 외관',
     description:
@@ -119,7 +120,7 @@ export const PRODUCTS: Product[] = [
     englishSubtitle: 'Essential Skin Nuder Cushion',
     metadataLine: '한글날 한정 에디션',
     availability: '한정 수량',
-    price: 48000,
+    price: 38000,
     image: withBase('/src/assets/images/bestseller_nuder_closed_black_1797317139677.jpg'),
     imageAlt: '에센셜 스킨 누더 쿠션 뚜껑 닫힌 외관',
     description:
@@ -164,7 +165,7 @@ export const PRODUCTS: Product[] = [
     englishSubtitle: 'Celadon Moon-Jar Glow Serum',
     metadataLine: '한글날 한정 에디션',
     availability: '한정 수량',
-    price: 62000,
+    price: 27000,
     image: withBase('/src/assets/images/bestseller_celadon_serum_1797316701399.jpg'),
     imageAlt: '정샘물 달항아리 청자 광채 세럼',
     description:
@@ -173,18 +174,10 @@ export const PRODUCTS: Product[] = [
     volume: '50ml',
     options: [
       {
-        id: 'celadon-50ml',
-        label: '50ml',
-        swatchHex: '#C7D5CD',
+        id: 'single',
+        label: '50ml 단품',
         image: withBase('/src/assets/images/bestseller_celadon_serum_1797316701399.jpg'),
         imageAlt: '정샘물 달항아리 청자 광채 세럼 50ml',
-      },
-      {
-        id: 'celadon-30ml',
-        label: '30ml',
-        swatchHex: '#B4C7BD',
-        image: withBase('/src/assets/images/bestseller_celadon_serum_1797316701399.jpg'),
-        imageAlt: '정샘물 달항아리 청자 광채 세럼 30ml',
       },
     ],
   },
@@ -195,7 +188,7 @@ export const PRODUCTS: Product[] = [
     englishSubtitle: 'White Porcelain Moon-Jar Hydra Serum',
     metadataLine: '한글날 한정 에디션',
     availability: '한정 수량',
-    price: 62000,
+    price: 27000,
     image: withBase('/src/assets/images/bestseller_baekja_serum_1797316701577.jpg'),
     imageAlt: '정샘물 달항아리 백자 수분 세럼',
     description:
@@ -204,18 +197,59 @@ export const PRODUCTS: Product[] = [
     volume: '50ml',
     options: [
       {
-        id: 'baekja-50ml',
-        label: '50ml',
-        swatchHex: '#F2F0E8',
+        id: 'single',
+        label: '50ml 단품',
         image: withBase('/src/assets/images/bestseller_baekja_serum_1797316701577.jpg'),
         imageAlt: '정샘물 달항아리 백자 수분 세럼 50ml',
       },
+    ],
+  },
+];
+
+export const REFILL_SET_PRODUCTS: Product[] = [
+  {
+    id: 'celadon-serum-refill-set',
+    rank: 1,
+    name: '달항아리 청자 광채 세럼 리필 기획세트',
+    englishSubtitle: 'Celadon Moon-Jar Glow Serum Refill Gift Set',
+    metadataLine: '한글날 한정 에디션',
+    availability: '리필 기획세트',
+    price: 28000,
+    image: withBase('/src/assets/images/celadon_refill_set.png'),
+    imageAlt: '정샘물 달항아리 청자 광채 세럼 리필 기획세트',
+    description:
+      '고려 청자 달항아리 본품 50ml와 리필, 에센셜 물 토너 미니어처 2종, 화이트 타이거 지함 패키지를 함께 구성한 특별 리필 기획세트입니다.',
+    craftNote: '본품 50ml + 리필 + 에센셜 물 토너 2종 · 화이트 타이거 지함',
+    volume: '50ml + 리필 · 증정 2종',
+    options: [
       {
-        id: 'baekja-duo',
-        label: '리필 기획',
-        swatchHex: '#E3DFD3',
-        image: withBase('/src/assets/images/bestseller_baekja_serum_1797316701577.jpg'),
-        imageAlt: '정샘물 달항아리 백자 수분 세럼 리필 기획',
+        id: 'celadon-refill-standard',
+        label: '리필 기획세트',
+        image: withBase('/src/assets/images/celadon_refill_set.png'),
+        imageAlt: '정샘물 달항아리 청자 광채 세럼 리필 기획세트',
+      },
+    ],
+  },
+  {
+    id: 'baekja-serum-refill-set',
+    rank: 2,
+    name: '달항아리 백자 수분 세럼 리필 기획세트',
+    englishSubtitle: 'White Porcelain Moon-Jar Hydra Serum Refill Gift Set',
+    metadataLine: '한글날 한정 에디션',
+    availability: '리필 기획세트',
+    price: 28000,
+    image: withBase('/src/assets/images/baekja_refill_set.png'),
+    imageAlt: '정샘물 달항아리 백자 수분 세럼 리필 기획세트',
+    description:
+      '조선 백자 달항아리 본품 50ml와 리필, 에센셜 물 토너 미니어처 2종, 화이트 타이거 지함 패키지를 함께 구성한 특별 리필 기획세트입니다.',
+    craftNote: '본품 50ml + 리필 + 에센셜 물 토너 2종 · 화이트 타이거 지함',
+    volume: '50ml + 리필 · 증정 2종',
+    options: [
+      {
+        id: 'baekja-refill-standard',
+        label: '리필 기획세트',
+        image: withBase('/src/assets/images/baekja_refill_set.png'),
+        imageAlt: '정샘물 달항아리 백자 수분 세럼 리필 기획세트',
       },
     ],
   },
@@ -226,26 +260,27 @@ export const PROMO_DUO_PRODUCT: Product = {
   rank: 5,
   name: '달항아리 세럼 50ml + 듀오세트',
   englishSubtitle: 'Moon-Jar Serum 50ml Duo Special Set',
-  metadataLine: '특별 기획세트 · 30% OFF',
+  metadataLine: '특별 기획세트 · SALE',
   availability: '스페셜 기프트 증정',
-  price: 86800,
-  image: withBase('/src/assets/images/promo_duo_editorial.png'),
+  price: 49900,
+  originalPrice: 54000,
+  image: withBase('/src/assets/images/promo_duo_editorial_sale.png'),
   imageAlt: '정샘물 달항아리 세럼 50ml 듀오세트 및 스페셜 기프트 기획세트',
   description:
     '달항아리 청자 광채 세럼 50ml와 달항아리 백자 수분 세럼 50ml 본품 듀오 구성에 스페셜 기프트 미니어처 2종과 화이트 타이거 지함 박스를 함께 담은 한정 기획세트입니다.',
-  craftNote: '50ml × 2 본품 + 스페셜 기프트 2종 증정 (정상가 124,000원 → 30% 할인)',
+  craftNote: '50ml × 2 본품 + 스페셜 기프트 2종 증정 (정상가 54,000원 → 세일가 49,900원)',
   volume: '50ml × 2 + 증정 2종',
   options: [
     {
       id: 'duo-standard',
       label: '듀오세트 기본 구성',
-      image: withBase('/src/assets/images/promo_duo_editorial.png'),
+      image: withBase('/src/assets/images/promo_duo_editorial_sale.png'),
       imageAlt: '달항아리 세럼 50ml 듀오세트 기본 구성',
     },
     {
       id: 'duo-gift-wrap',
       label: '선물용 지함 포장 포함',
-      image: withBase('/src/assets/images/promo_duo_editorial.png'),
+      image: withBase('/src/assets/images/promo_duo_editorial_sale.png'),
       imageAlt: '달항아리 세럼 50ml 듀오세트 선물용 지함 포장',
     },
   ],

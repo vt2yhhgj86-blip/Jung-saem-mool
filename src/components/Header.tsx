@@ -9,6 +9,7 @@ interface HeaderProps {
 const NAV_LINKS = [
   { href: '#hero', label: '에디션' },
   { href: '#collection', label: '뉴 에디션' },
+  { href: '#refill-set', label: '리필 기획세트' },
   { href: '#craft', label: '수막새 이야기' },
   { href: '#sumaksae-game', label: '수막새 무늬 맞추기' },
 ];

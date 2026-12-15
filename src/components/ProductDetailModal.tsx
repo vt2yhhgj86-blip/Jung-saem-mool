@@ -165,7 +165,12 @@ export function ProductDetailModal({
             </h2>
             <p className="mt-1 text-xs text-[#666666]">{product.englishSubtitle}</p>
 
-            <div className="mt-4 flex items-baseline gap-3 border-b border-[#EAEAEA] pb-4">
+            <div className="mt-4 flex flex-wrap items-baseline gap-2.5 border-b border-[#EAEAEA] pb-4">
+              {product.originalPrice && product.originalPrice > product.price && (
+                <span className="text-sm text-[#888888] line-through tabular-nums">
+                  {formatKRW(product.originalPrice)}
+                </span>
+              )}
               <span className="text-xl font-semibold tabular-nums text-[#111111]">
                 {formatKRW(product.price)}
               </span>
@@ -176,14 +181,19 @@ export function ProductDetailModal({
             <p className="mt-2 text-xs font-medium text-[#111111]">{product.craftNote}</p>
 
             <div className="mt-6">
-              <span className="block text-xs font-medium text-[#555555]">옵션 · 호수 선택</span>
+              <span className="block text-xs font-medium text-[#555555]">
+                {supportsOpenCushion ? '옵션 · 호수 선택' : '구성 선택'}
+              </span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.options.map((option) => {
-                  const isSelected = option.id === activeOptionId;
+                  const isSelected = supportsOpenCushion
+                    ? showingCushionOpen && option.id === activeOptionId
+                    : option.id === activeOptionId;
                   return (
                     <button
                       key={option.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedOptionId(option.id);
                         if (supportsOpenCushion) {

@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  ExternalLink,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Ticket,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { OFFICIAL_STORE_URL, formatKRW } from '../data/edition';
 import { AppDiscountCoupon } from '../utils/sumaksaeReward';
 import { ResilientImage } from './ResilientImage';
@@ -113,8 +122,7 @@ export function CartDrawer({
     items.length === 0 || discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   const total = discountedSubtotal + shippingFee;
 
-  const handleCouponSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyEnteredCouponCode = () => {
     const normalized = couponInput.trim().toUpperCase();
     if (normalized === 'APP2000') {
       if (hasValidAppCoupon) {
@@ -132,6 +140,120 @@ export function CartDrawer({
       setCouponMessage('유효하지 않은 쿠폰 코드입니다. (예: APP2000, HANGUL10)');
     }
   };
+
+  const renderSumaksaeCouponBox = (allowCodeForm: boolean) => (
+    <div className="border border-[#EAEAEA] bg-[#FAFAFA] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Ticket className="h-4 w-4 text-[#111111]" aria-hidden="true" />
+          <span className="text-xs font-semibold text-[#111111]">수막새 무늬 맞추기 쿠폰</span>
+        </div>
+        {hasValidAppCoupon && appCoupon ? (
+          <span className="text-[11px] font-semibold text-[#111111]">보유 중 (2,000원)</span>
+        ) : appCoupon?.used ? (
+          <span className="text-[11px] font-medium text-[#737373]">오늘 사용 완료</span>
+        ) : (
+          <span className="text-[11px] font-medium text-[#737373]">미보유</span>
+        )}
+      </div>
+
+      {hasValidAppCoupon && appCoupon ? (
+        <div className="mt-2.5 flex items-center justify-between gap-3 border border-[#E5E5E5] bg-white px-3 py-2.5 text-xs">
+          <div>
+            <p className="font-semibold text-[#111111]">
+              수막새 무늬 맞추기 {formatKRW(appCoupon.amount)} 할인 쿠폰
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#555555]">
+              코드 <span className="font-medium text-[#111111]">{appCoupon.code}</span> · 오늘
+              24:00까지 사용 가능
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = appliedCoupon === 'APP2000' ? null : 'APP2000';
+              onApplyCoupon(next);
+              setCouponMessage(
+                next ? '수막새 무늬 맞추기 2,000원 쿠폰이 적용되었습니다.' : null
+              );
+            }}
+            className={`min-h-[34px] shrink-0 cursor-pointer px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+              appliedCoupon === 'APP2000'
+                ? 'bg-[#111111] text-white'
+                : 'border border-[#111111] bg-white text-[#111111] hover:bg-[#111111] hover:text-white'
+            }`}
+          >
+            {appliedCoupon === 'APP2000' ? '적용됨 · 해제' : '쿠폰 적용'}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-2.5 flex items-center justify-between gap-3 border border-[#E5E5E5] bg-white px-3 py-2.5 text-xs">
+          <p className="text-[11px] leading-relaxed text-[#555555]">
+            {appCoupon?.used
+              ? '오늘 발급받은 수막새 무늬 맞추기 쿠폰을 이미 사용하셨습니다.'
+              : '수막새 무늬 맞추기 30초 성공 시 2,000원 할인 쿠폰이 지급됩니다.'}
+          </p>
+          {!appCoupon?.used && (
+            <button
+              type="button"
+              onClick={() => {
+                handleCloseDrawer();
+                document.getElementById('sumaksae-game')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="shrink-0 cursor-pointer border border-[#111111] bg-white px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"
+            >
+              게임하기
+            </button>
+          )}
+        </div>
+      )}
+
+      {allowCodeForm && (
+        <div className="mt-3 flex gap-2">
+          <input
+            type="text"
+            value={couponInput}
+            onChange={(e) => setCouponInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                applyEnteredCouponCode();
+              }
+            }}
+            placeholder="쿠폰 코드 입력 (예: APP2000)"
+            aria-label="수막새 무늬 맞추기 및 할인 쿠폰 코드"
+            className="flex-1 border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={applyEnteredCouponCode}
+            className="cursor-pointer border border-[#CCCCCC] bg-white px-3.5 py-2 text-xs font-medium text-[#111111] whitespace-nowrap hover:border-[#111111]"
+          >
+            적용
+          </button>
+        </div>
+      )}
+
+      {appliedCoupon && (
+        <div className="mt-2.5 flex items-center justify-between text-xs font-medium text-[#111111]">
+          <span>
+            적용 중인 쿠폰: {appliedCoupon} (
+            {appliedCoupon === 'APP2000' ? '수막새 2,000원 할인' : '10% 할인'})
+          </span>
+          <button
+            type="button"
+            onClick={() => onApplyCoupon(null)}
+            className="cursor-pointer text-[#555555] underline hover:text-[#111111]"
+          >
+            해제
+          </button>
+        </div>
+      )}
+      {couponMessage && !appliedCoupon && (
+        <p className="mt-1.5 text-xs text-[#DC2626]">{couponMessage}</p>
+      )}
+    </div>
+  );
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -289,14 +411,17 @@ export function CartDrawer({
               </div>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <ShoppingBag className="mb-3 h-8 w-8 text-[#999999]" aria-hidden="true" />
-              <p className="font-modern-display text-base font-semibold text-[#111111]">
-                장바구니가 비어 있습니다
-              </p>
-              <p className="mt-1.5 text-xs text-[#666666]">
-                한글날 한정 수막새 에디션 제품을 담아보세요.
-              </p>
+            <div className="flex h-full flex-col justify-between py-6">
+              <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+                <ShoppingBag className="mb-3 h-8 w-8 text-[#999999]" aria-hidden="true" />
+                <p className="font-modern-display text-base font-semibold text-[#111111]">
+                  장바구니가 비어 있습니다
+                </p>
+                <p className="mt-1.5 text-xs text-[#666666]">
+                  한글날 한정 수막새 에디션 제품을 담아보세요.
+                </p>
+              </div>
+              {renderSumaksaeCouponBox(false)}
             </div>
           ) : view === 'cart' ? (
             <div className="space-y-6">
@@ -376,64 +501,7 @@ export function CartDrawer({
               </ul>
 
               <div className="border-t border-[#EAEAEA] pt-4">
-                {hasValidAppCoupon && appCoupon && (
-                  <div className="mb-3 flex items-center justify-between gap-2 border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-xs">
-                    <div>
-                      <p className="font-semibold text-[#111111]">
-                        보유 APP 할인 {formatKRW(appCoupon.amount)}
-                      </p>
-                      <p className="text-[11px] text-[#555555]">오늘 24:00까지 사용 가능</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onApplyCoupon(appliedCoupon === 'APP2000' ? null : 'APP2000')
-                      }
-                      className={`min-h-[32px] cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-                        appliedCoupon === 'APP2000'
-                          ? 'bg-[#111111] text-white'
-                          : 'border border-[#111111] bg-white text-[#111111] hover:bg-[#111111] hover:text-white'
-                      }`}
-                    >
-                      {appliedCoupon === 'APP2000' ? '적용 중' : '적용하기'}
-                    </button>
-                  </div>
-                )}
-
-                <form onSubmit={handleCouponSubmit} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="쿠폰 코드 입력 (예: APP2000)"
-                    aria-label="할인 쿠폰 코드"
-                    className="flex-1 border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#111111] placeholder:text-[#8C8C8C] focus:border-[#111111] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="cursor-pointer border border-[#CCCCCC] bg-white px-3.5 py-2 text-xs font-medium text-[#111111] whitespace-nowrap hover:border-[#111111]"
-                  >
-                    적용
-                  </button>
-                </form>
-                {appliedCoupon && (
-                  <div className="mt-2 flex items-center justify-between text-xs font-medium text-[#111111]">
-                    <span>
-                      적용된 쿠폰: {appliedCoupon} (
-                      {appliedCoupon === 'APP2000' ? '2,000원 할인' : '10% 할인'})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onApplyCoupon(null)}
-                      className="cursor-pointer text-[#555555] underline hover:text-[#111111]"
-                    >
-                      해제
-                    </button>
-                  </div>
-                )}
-                {couponMessage && !appliedCoupon && (
-                  <p className="mt-1.5 text-xs text-[#DC2626]">{couponMessage}</p>
-                )}
+                {renderSumaksaeCouponBox(true)}
               </div>
             </div>
           ) : (
@@ -444,6 +512,8 @@ export function CartDrawer({
                   신용카드 · 간편결제 · 착불/안심배송 지원 (한글날 특별 한지 포장 무료)
                 </p>
               </div>
+
+              {renderSumaksaeCouponBox(true)}
 
               <div>
                 <label className="block text-xs font-medium text-[#444444]" htmlFor="checkout-name">
